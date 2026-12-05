@@ -1,1 +1,108 @@
 :root{color-scheme:dark;--bg:#0e1725;--panel:#17263a;--outline:#304962;--ink:#eef5ff;--muted:#a5bad0;--accent:#50b99a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}header{background:#142439;border-bottom:1px solid var(--outline);padding:14px max(16px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:10px}.brandicon{width:42px;height:42px;border-radius:12px;background:#1f755d;display:grid;place-items:center;font-size:23px;font-weight:800}h1{font-size:21px;margin:0;line-height:1.15}h2{font-size:19px;line-height:1.25;margin:0 0 12px}small,.muted{color:var(--muted)}small{font-size:11px}.status{border:1px solid #34735f;border-radius:40px;padding:5px 9px;color:#90f4c2;white-space:nowrap;font-size:12px}main{max-width:970px;padding:18px 12px 40px;margin:auto}.panel,.mode{padding:18px;border:1px solid var(--outline);border-radius:13px;background:var(--panel);margin-bottom:13px}.mode-title,.eyebrow{font-size:11px;letter-spacing:1.3px;color:#81c6fa;font-weight:700;margin-bottom:8px}.modegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.modebtn{min-height:70px;text-align:left}.modebtn small{display:block}.modebtn.current{border-color:var(--accent);background:#173e38}.sectionhead{display:flex;align-items:start;justify-content:space-between;gap:10px;flex-wrap:wrap}.sectionhead h2{margin-bottom:12px}.compact{margin:4px 0 14px}button,.importLabel{cursor:pointer;background:#223850;border:1px solid #53718b;border-radius:8px;color:var(--ink);font:inherit;padding:9px 13px}button:hover,.importLabel:hover{background:#2b4662}button.primary{background:#2c74be;border-color:#589add}button.danger{border-color:#b75b63;color:#ffc2cb}button:disabled{opacity:.55;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.formstack{display:grid;gap:13px}.formstack label{display:grid;gap:4px}input,textarea,select{width:100%;background:#0d1928;color:white;border:1px solid #516a81;border-radius:7px;padding:11px;font:inherit}input:focus,textarea:focus,select:focus{outline:2px solid #62aee8}.tournament,.match,.player{border:1px solid var(--outline);border-radius:9px;padding:12px;margin:8px 0;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.tournament strong,.match strong{font-size:16px}.tabs{display:flex;gap:8px;overflow-x:auto}.tabs button.selected{border-color:var(--accent);color:#afffe5}.pill{display:inline-block;background:#254734;border-radius:12px;color:#9be0c1;padding:2px 8px;font-size:12px}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:440px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--outline)}.notice{border:1px solid #518dba;padding:11px 15px;border-radius:10px;background:#123453;margin-bottom:13px}.muted-line{color:var(--muted);font-size:13px}.player-fields{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.player-fields input{width:95px}.danger-zone{margin-top:12px}footer{font-size:12px;color:var(--muted);text-align:center;margin-top:24px}dialog{border:1px solid #607c95;border-radius:14px;background:#192d44;color:white;max-width:min(95vw,480px);width:100%;padding:20px}dialog::backdrop{background:#000b}dialog h2{margin-bottom:8px}@media(max-width:470px){main{padding:10px}.panel,.mode{padding:13px}.tournament,.match{align-items:flex-start}.modebtn{font-size:13px;padding:8px}}
+
+/* UI parity layer: match the palette, navigation, typography and panels used in the original PoolVue. */
+:root { --bg:#111827; --panel:#182231; --outline:rgba(255,255,255,.12); --ink:#f3f6fb; --muted:#aeb9ca; --accent:#77a8ff; --line:rgba(255,255,255,.12); color-scheme:dark; }
+html,body{background:#111827;color:#f3f6fb;font-family:Arial,Helvetica,sans-serif}
+body>header{display:none}
+.admin-panel{position:sticky;top:0;z-index:40}.slidebar{width:100%;background:#0d1521;border-bottom:1px solid rgba(255,255,255,.12);box-shadow:0 6px 22px rgba(0,0,0,.3)}
+.slidebar ul{display:flex;align-items:center;padding:0;margin:0;flex-wrap:wrap;list-style:none}.slidebar ul a{color:#c7d2e4;line-height:52px;padding:0 18px;font-size:14px;font-weight:700;text-decoration:none;display:block;border-right:1px solid rgba(255,255,255,.06)}
+.slidebar ul li.selectedbutton{background:#182536;box-shadow:inset 0 -3px 0 #77a8ff}.slidebar ul li.selectedbutton a{color:#fff}.nav-symbol{color:#b6c6df;margin-left:10px;font-size:16px}
+.network-indicator{margin-left:auto;color:#61d69b;padding:10px 18px;font-size:12px;font-weight:bold}
+main.builder-page{max-width:1500px;margin:0 auto;padding:24px 30px 45px}.app-title{max-width:1500px;margin:25px auto 0;padding:0 30px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.app-title h1{font-size:clamp(28px,4vw,42px);line-height:1.13;margin:5px 0 8px}.app-title p{margin:0;color:#aeb9ca;max-width:780px}.app-title .eyebrow,.eyebrow{color:#9fc1ff;letter-spacing:.18em;font-size:12px;font-weight:800}
+.auth-pill{border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(255,255,255,.04);color:#61d69b;font-size:13px;font-weight:700;padding:9px 12px;white-space:nowrap}
+.panel,.mode{border:1px solid rgba(255,255,255,.12);background:#182231;border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.18);padding:22px;margin-bottom:18px}
+h2{font-size:20px;margin:0 0 12px}p,.muted,.muted-line{color:#aeb9ca}
+button,.importLabel{border:1px solid rgba(255,255,255,.16);background:#233147;color:#fff;border-radius:10px;font-size:13px;font-weight:750;padding:10px 13px}
+button:hover,.importLabel:hover{background:#2d3d56;border-color:rgba(159,193,255,.55)}button.primary{background:#2b66ad;border-color:#77a8ff;color:#fff}button.primary:hover{background:#3576c6}
+input,textarea,select{background:#111b29;border:1px solid rgba(255,255,255,.18);border-radius:10px;color:#fff;font:inherit;min-height:42px;padding:9px 11px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#77a8ff;box-shadow:0 0 0 3px rgba(119,168,255,.14)}
+.status,.pill{background:#253754;border:1px solid rgba(159,193,255,.2);color:#cfe0ff}
+.mode-title{color:#9fc1ff}.modegrid{grid-template-columns:repeat(2,minmax(0,1fr))}.modebtn.current{border-color:#77a8ff;background:#253754}
+.tabs{padding-top:15px;margin-top:15px;border-top:1px solid var(--outline);gap:8px}.tabs button.selected{border-color:#77a8ff;background:#253754;color:white}
+.tournament,.match,.player{background:#111b29;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:14px;margin:10px 0}
+.tournament strong,.match strong{color:#f3f6fb}.tournament button,.match button{background:#253754;border-color:#52739c}
+.matchesHeader{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:16px;flex-wrap:wrap}.matchesTitle{font-size:28px;font-weight:850;color:white}.matchesSub{color:#aeb9ca;font-size:13px;margin-top:3px}.matchesStats{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tablewrap table{width:100%;border-collapse:collapse}.tablewrap th{background:#152235;color:#ced8e7;font-size:12px}.tablewrap td,.tablewrap th{padding:10px;border:1px solid #34455a}
+.formstack{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.formstack>label{font-size:12px;font-weight:800;color:#ced8e7;text-transform:none}.formstack>label:has(textarea){grid-column:1/-1}.formstack>.actions,.formstack>button,.formstack>p{grid-column:1/-1}
+#newTournamentPanel .panel-title-row p{margin:5px 0 18px;font-size:13px}
+#stagesList>.actions{margin-bottom:10px}#stagesList>.actions button{background:#253754}#stagesList>.actions button.primary{background:#2b66ad}
+.notice{background:#1b324c;border:1px solid #52739c;color:#edf4ff}
+dialog{background:#182231;border:1px solid rgba(255,255,255,.19);border-radius:12px;color:#f3f6fb;box-shadow:0 18px 60px rgba(0,0,0,.6)}dialog::backdrop{background:rgba(0,0,0,.68)}
+.matrix-dialog{padding:0;max-width:min(98vw,1100px);width:100%;max-height:92dvh;overflow:hidden}.matrix-dialog[open]{display:flex;flex-direction:column}.matrix-header{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;border-bottom:1px solid #34455a;padding:15px 20px}.matrix-header h2{margin:3px 0 8px}.matrix-header p{margin:0}.matrix-scroll{overflow:auto;padding:15px 12px;flex:1}.matrix-dialog>p{padding:0 15px}.matrix-footer{display:flex;justify-content:flex-end;gap:9px;border-top:1px solid #34455a;padding:12px 15px}
+.resultMatrix{width:100%;border-collapse:collapse;min-width:560px;background:#17263a}.resultMatrix th,.resultMatrix td{border:1px solid #34455a;text-align:center;padding:8px 10px;min-width:70px;font-size:12px}.resultMatrix thead th{background:#152235;color:#e3ecff}.resultMatrix th.player-label{text-align:left;min-width:110px}.resultMatrix td.diagonal{background:#867700;color:#fff;font-weight:800}.resultMatrix input{width:58px;min-height:32px;padding:5px 6px;border-radius:6px;border:1px solid #466a88;text-align:center;font-size:13px}.resultMatrix td.winning{background:#123d32}.resultMatrix td.winning input{border-color:#06c49d}.resultMatrix td.losing{background:#301e30}.resultMatrix td.losing input{border-color:#845575}.resultMatrix .place{font-weight:800}.resultMatrix .handicap{font-size:10px;color:#8ab9ff;margin-top:2px}
+#scoreDialog{max-width:min(95vw,520px)}#scoreDialog .formstack{grid-template-columns:1fr}
+#offline-status{font-size:13px}
+@media (max-width:720px){.app-title{padding:0 15px;flex-direction:column;margin-top:18px}.app-title .auth-pill{align-self:flex-start}main.builder-page{padding:15px 10px 35px}.slidebar ul a{line-height:44px;padding:0 10px;font-size:12px}.network-indicator{width:100%;margin-left:0;padding:2px 10px 8px;font-size:11px}.nav-symbol{margin-left:3px}.panel,.mode{padding:14px;border-radius:12px}.formstack{grid-template-columns:1fr}.formstack>label:has(textarea){grid-column:auto}.formstack>.actions,.formstack>button,.formstack>p{grid-column:auto}.matchesTitle{font-size:24px}.matrix-dialog{max-height:94dvh}.resultMatrix th,.resultMatrix td{padding:6px;min-width:56px}.matrix-header{padding:10px 12px}}
+
+/* Tournament creation: stage selection and automatic player numbering, all on one page. */
+.builder-full{grid-column:1/-1;border-top:1px solid var(--outline);padding-top:16px}
+.builder-full h3{margin:0 0 6px;font-size:19px;color:#f2f6ff}.builder-full .sectionhead{margin-bottom:14px}
+.creation-player-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:9px}
+.generated-player{display:flex!important;align-items:center;gap:8px;font-size:12px!important}.generated-player>span{display:grid;place-items:center;flex:0 0 27px;height:27px;border-radius:50%;background:#324763;color:#d2e3ff;font-weight:800}.generated-player input{min-width:0}
+.planned-stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0 18px}
+.planned-stage{border:1px solid #3c5976;background:#142236;padding:14px;border-radius:12px;min-width:0}
+.plan-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
+.stage-number{color:#8dc5ff;font-size:11px;font-weight:900;letter-spacing:1.2px}
+.first-stage{color:#91d6ad;font-size:11px}
+.plan-heading button{padding:5px 8px}
+.planned-grid{display:grid;gap:9px}
+.planned-grid label{display:grid;gap:4px;color:#cbd7e8;font-size:12px;font-weight:700}
+.planned-grid input,.planned-grid select{min-width:0;width:100%}
+#plannedStageProgress h3{font-size:18px;margin:18px 0 8px}
+@media(max-width:600px){.planned-stages{grid-template-columns:1fr}.creation-player-list{grid-template-columns:repeat(2,minmax(0,1fr))}.generated-player{gap:4px}.generated-player>span{flex-basis:22px;height:22px}.generated-player input{padding:6px;min-height:36px}}
+
+/* Multi-pool stage configuration and qualification */
+.pool-config-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;margin:12px 0}.pool-config{border:1px solid #34516a;background:#132438;border-radius:10px;padding:12px;min-width:0}.pool-config-title{font-weight:750;margin:0 0 10px}.stage-flow{font-weight:700;color:#9be0ca;margin:12px 0 0}.qualifier-form{display:grid;gap:8px}.qualifier-choice{display:flex;align-items:center;gap:9px;padding:7px;border:1px solid #30445b;border-radius:7px;font-size:13px}.qualifier-choice input{width:auto;min-width:17px}.qualifier-choice span:nth-child(2){flex:1}.advancing{color:#86e7bd;font-weight:700}.eliminated{color:#ff9eae}.pool-places{display:grid;gap:8px}.pool-places label{display:grid;gap:4px}#matrixPoolSelector{max-width:280px}
+/* Only Swiss and Multi Pot expose a round-count field in the builder. */
+[data-round-config][hidden] { display: none !important; }
+
+.place-route-grid{display:grid;grid-template-columns:minmax(90px,1fr) minmax(160px,2fr);gap:8px;align-items:center;margin-top:12px;padding:10px;border:1px solid #d6dbe0;border-radius:8px;}
+.place-route-grid select{min-width:0;width:100%;} .place-route-label{font-size:.9rem;}
+
+/* Version 15: a visible and independently editable results matrix per pool. */
+.pool-matrices{display:grid;grid-template-columns:1fr;gap:18px;margin-top:22px}
+.pool-matrix-card{background:#122236;border:1px solid #38506b;border-radius:12px;padding:12px;min-width:0}
+.pool-matrix-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.pool-matrix-heading h3{margin:0 0 4px;font-size:19px;color:#e8f0fc}
+.pool-matrix-heading button{min-height:40px}
+.pool-matrix-card .matrix-scroll{padding:0 0 7px;overflow-x:auto;max-width:100%}
+.pool-matrix-card .resultMatrix{min-width:max-content}
+.resultMatrix td.losing{background:#51262a}
+.resultMatrix td.losing input{border-color:#fa6675;color:#fff}
+.resultMatrix td.winning{background:#104c37}
+.resultMatrix td.winning input{border-color:#2bdd8f;color:#fff}
+.resultMatrix td.pending-result{background:#53432a}
+.resultMatrix td.pending-result input{border-color:#e1b14f}
+.matrix-hint{margin-top:8px}
+@media (max-width:760px){.pool-matrix-card{padding:8px}.pool-matrix-heading{align-items:flex-start}.pool-matrix-heading button{width:100%}.pool-matrix-card .resultMatrix th,.pool-matrix-card .resultMatrix td{padding:6px;min-width:55px}}
+
+/* Version 16: Beer Pot finishing-place matrix per pool. */
+.beer-results-matrix{width:100%;min-width:420px;table-layout:auto}
+.beer-results-matrix th,.beer-results-matrix td{padding:10px 12px;text-align:left}
+.beer-results-matrix select{width:100%;min-width:135px;background:#102034;color:#f2f7ff;border:1px solid #536e88;border-radius:6px;padding:8px}
+.beer-results-matrix .beer-advancing{background:#124936;color:#a6f2c8;font-weight:700}
+.beer-results-matrix .beer-eliminated{background:#4a232c;color:#ffb6c0;font-weight:700}
+.beer-results-matrix .beer-pending{color:#c3d0df}
+
+/* Multi Pot placements */
+.multipot-tables {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:12px 0;}
+.multipot-table {padding:12px;border:1px solid #3c526a;border-radius:10px;background:#142236;}
+.multipot-table .plan-heading {margin-bottom:10px;}
+.multipot-table button {margin:10px 0 0;}
+.multipot-table select {max-width:100%;min-width:120px;}
+
+/* Version 20: wildcard slots and post-stage selection */
+.wildcard-builder{margin-top:16px;border-top:1px solid #405470;padding-top:12px}.wildcard-builder-row{display:grid;grid-template-columns:minmax(110px,1fr) minmax(145px,1.3fr) auto;gap:8px;align-items:center;margin:8px 0;padding:8px;background:#1a293e;border-radius:8px}.wildcard-builder-row small{display:block;color:#9fb0c6;font-size:10px}.wildcard-builder-row label,.wildcard-pick{display:grid;gap:5px;font-size:11px;text-transform:uppercase;font-weight:750;color:#c3d6ed}.wildcard-builder-row select,.wildcard-pick select{width:100%;min-width:0}.wildcard-pick{margin:8px 0}.wildcard-builder h3{margin:0 0 7px}@media(max-width:540px){.wildcard-builder-row{grid-template-columns:1fr auto}.wildcard-builder-row label{grid-column:1/-1;grid-row:2}}
+
+/* Knockout Best Of series score editor */
+.bestof-summary{padding:10px 0;font-weight:600;}
+.bestof-game{display:grid;grid-template-columns:75px 1fr 1fr;gap:12px;align-items:end;padding:9px 0;border-bottom:1px solid #334155;}
+.bestof-game label{min-width:0;}
+.bestof-game input{width:100%;min-width:0;}
+.series-matrix-cell{min-width:70px;white-space:nowrap;cursor:pointer;}
+@media(max-width:600px){.bestof-game{grid-template-columns:1fr 1fr}.bestof-game strong{grid-column:1/-1}}
+
+/* v25: make Knockout Best Of setting prominent within the pool builder */
+.builder-version{font-size:11px;color:#8ee6b7;font-weight:700;vertical-align:middle;border:1px solid #347a62;padding:3px 7px;border-radius:20px;margin-left:6px}
+.pool-config .knockout-bestof-setting{border:1px solid #4d9d83;border-radius:7px;background:#183c37;padding:9px;color:#b9ffdf;font-size:13px;font-weight:750}
+.pool-config .knockout-bestof-setting select{margin-top:5px;background:#101d2d;color:white}

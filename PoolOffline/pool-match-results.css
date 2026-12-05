@@ -1,0 +1,1442 @@
+/* Match result editor. Loaded after example.css so it can safely extend the current main styles. */
+
+.matchWorkspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(900px, 68vw, 1450px);
+  gap: 18px;
+  align-items: start;
+}
+
+.matchTreeColumn { min-width: 0; }
+
+.matchResultPanel {
+  position: static;
+  top: auto;
+  min-width: 0;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 16px;
+  background: #182231;
+  color: #f3f6fb;
+  padding: 18px;
+  box-shadow: 0 14px 34px rgba(0,0,0,.18);
+}
+
+.resultEmpty {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  color: #aeb9ca;
+}
+
+.resultEmpty i { font-size: 26px; color: #9fc1ff; }
+.resultEmpty strong { color: #f3f6fb; font-size: 16px; }
+.resultEmpty span { max-width: 300px; line-height: 1.45; }
+
+.resultPanelHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid rgba(255,255,255,.12);
+}
+
+.resultPanelHeader h2 {
+  margin: 3px 0 0;
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.resultEyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  color: #9fc1ff;
+}
+
+.resultTypePill {
+  flex: 0 0 auto;
+  padding: 6px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.14);
+  color: #aeb9ca;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.resultTypePill.individual {
+  color: #bff1d6;
+  border-color: rgba(97,214,155,.30);
+  background: rgba(97,214,155,.08);
+}
+
+.resultSection { margin-top: 18px; }
+.resultSectionTitle { margin-bottom: 10px; font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; color: #ced8e7; }
+
+.ruleGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ruleItem {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 10px;
+  background: #111b29;
+}
+
+.ruleItem span { display: block; color: #aeb9ca; font-size: 11px; margin-bottom: 4px; }
+.ruleItem strong { display: block; color: #fff; font-size: 13px; overflow-wrap: anywhere; }
+
+.resultNote {
+  padding: 11px 12px;
+  border: 1px dashed rgba(255,255,255,.16);
+  border-radius: 10px;
+  color: #aeb9ca;
+  background: rgba(255,255,255,.025);
+  line-height: 1.45;
+  font-size: 13px;
+}
+
+.playerResultRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-bottom: 9px;
+  padding: 12px;
+  border: 1px solid rgba(255,255,255,.11);
+  border-radius: 12px;
+  background: #111b29;
+}
+
+.playerResultRow.winnerRow {
+  border-color: rgba(97,214,155,.50);
+  background: rgba(97,214,155,.07);
+}
+
+.playerResultRow.loserRow {
+  border-color: rgba(255,123,123,.25);
+}
+
+.playerIdentity { min-width: 0; }
+.playerName { color: #fff; font-size: 15px; font-weight: 850; overflow-wrap: anywhere; }
+.playerMeta { margin-top: 3px; color: #8190a5; font-size: 11px; }
+
+.playerResultControls {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  gap: 9px;
+  align-items: end;
+}
+
+.scoreField,
+.placeField {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.scoreField span,
+.placeField span { color: #aeb9ca; font-size: 11px; font-weight: 800; }
+
+.scoreField input,
+.placeField select {
+  width: 100%;
+  min-height: 38px;
+  border-radius: 9px;
+  border: 1px solid rgba(255,255,255,.16);
+  background: #0d1724;
+  color: #fff;
+  padding: 7px 9px;
+}
+
+.winnerLoserButtons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.resultChoice {
+  min-height: 38px;
+  border-radius: 9px;
+  border: 1px solid rgba(255,255,255,.16);
+  background: #233147;
+  color: #f3f6fb;
+  font-weight: 800;
+  padding: 7px 9px;
+}
+
+.resultChoice:hover { border-color: rgba(159,193,255,.55); }
+.resultChoice.winnerChoice.active { border-color: #61d69b; background: rgba(97,214,155,.18); color: #c9f6dd; }
+.resultChoice.loserChoice.active { border-color: #ff7b7b; background: rgba(255,123,123,.12); color: #ffd0d0; }
+
+.waitingBadge {
+  color: #ffd166;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.resultActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 13px;
+}
+
+.saveResultBtn {
+  min-height: 38px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  border: 1px solid #6f9df0;
+  background: #4f84e5;
+  color: #fff;
+  font-weight: 850;
+}
+
+.saveResultBtn:hover:not(:disabled) { background: #6294ee; }
+.saveResultBtn:disabled { opacity: .45; cursor: not-allowed; }
+.saveResultBtn i { margin-right: 6px; }
+
+.resultMessage {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.resultMessage.error { color: #ffd0d0; border: 1px solid rgba(255,123,123,.30); background: rgba(255,123,123,.09); }
+.resultMessage.success { color: #c9f6dd; border: 1px solid rgba(97,214,155,.30); background: rgba(97,214,155,.08); }
+
+.selectedMatchNode { outline: 2px solid rgba(119,168,255,.60); outline-offset: -2px; }
+.editBadge { color: #cfe0ff; border-color: rgba(119,168,255,.25) !important; background: rgba(119,168,255,.08) !important; }
+
+.treeToggleButton {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+.treeToggleButton:hover { background: rgba(255,255,255,.06); }
+.treeToggleButton .chev { margin: 0; }
+.leafDot { display: inline-grid; place-items: center; width: 28px; }
+
+@media (max-width: 1500px) {
+  .matchWorkspace { grid-template-columns: 1fr; }
+  .matchResultPanel { position: static; order: -1; }
+}
+
+@media (max-width: 520px) {
+  .ruleGrid { grid-template-columns: 1fr; }
+  .playerResultControls { grid-template-columns: 1fr; }
+  .resultActions { flex-direction: column-reverse; }
+  .resultActions > button { width: 100%; }
+}
+
+.advanceSummary {
+  margin-top: 10px;
+  padding: 11px 12px;
+  border: 1px solid rgba(159,193,255,.22);
+  border-radius: 10px;
+  background: rgba(119,168,255,.06);
+}
+
+.advanceSummaryTitle {
+  margin-bottom: 7px;
+  color: #9fc1ff;
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.advanceSummaryLine {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #dce7f8;
+  font-size: 12px;
+}
+
+.advancedPlayers {
+  margin-top: 8px;
+  display: grid;
+  gap: 6px;
+}
+
+.advancedPlayerRow {
+  display: grid;
+  grid-template-columns: minmax(100px, .8fr) minmax(0, 1.4fr);
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255,255,255,.08);
+  color: #b9c8dd;
+  font-size: 11px;
+}
+
+.advancedPlayerRow span:first-child {
+  color: #fff;
+  font-weight: 800;
+}
+
+@media (max-width: 520px) {
+  .advanceSummaryLine,
+  .advancedPlayerRow { grid-template-columns: 1fr; flex-direction: column; }
+}
+
+.scoreField input:disabled {
+  opacity: .72;
+  cursor: not-allowed;
+}
+
+.scoreMarginNote {
+  margin-top: 10px;
+  font-weight: 800;
+}
+
+/* Tournament venue management */
+.venueManager {
+  margin: 0 0 18px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 14px;
+  background: #182231;
+  color: #f3f6fb;
+  overflow: hidden;
+}
+
+.venueManager summary {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-weight: 850;
+  list-style: none;
+}
+
+.venueManager summary::-webkit-details-marker { display: none; }
+.venueManager summary i { margin-right: 7px; color: #9fc1ff; }
+.venueCount {
+  min-width: 27px;
+  height: 27px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(159,193,255,.10);
+  color: #cfe0ff;
+  font-size: 12px;
+}
+
+.venueManagerBody {
+  padding: 14px;
+  border-top: 1px solid rgba(255,255,255,.10);
+}
+
+.venueCreateForm {
+  display: grid;
+  grid-template-columns: minmax(180px, .8fr) minmax(220px, 1.2fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.venueCreateForm label,
+.poolVenueEditor label,
+.poolScheduleEditor label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.venueCreateForm label > span,
+.poolVenueEditor label > span,
+.poolScheduleEditor label > span {
+  color: #aeb9ca;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.venueCreateForm input,
+.poolVenueEditor select {
+  width: 100%;
+  min-height: 40px;
+  border-radius: 9px;
+  border: 1px solid rgba(255,255,255,.16);
+  background: #0d1724;
+  color: #fff;
+  padding: 8px 10px;
+}
+
+.venueList {
+  margin-top: 12px;
+  display: grid;
+  gap: 7px;
+}
+
+.venueListItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 10px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 10px;
+  background: #111b29;
+}
+
+.venueListItem > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.venueListItem strong { color: #fff; overflow-wrap: anywhere; }
+.venueListItem span { color: #8e9caf; font-size: 11px; overflow-wrap: anywhere; }
+
+.venueDeleteBtn {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,123,123,.22);
+  background: rgba(255,123,123,.08);
+  color: #ffd0d0;
+}
+
+.venueDeleteBtn:disabled { opacity: .45; cursor: not-allowed; }
+
+.poolVenueEditor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 9px;
+  align-items: end;
+}
+
+.venueAssignedCard {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 11px 12px;
+  border: 1px solid rgba(159,193,255,.22);
+  border-radius: 10px;
+  background: rgba(119,168,255,.06);
+}
+
+.venueAssignedCard > i {
+  color: #9fc1ff;
+  margin-top: 2px;
+}
+
+.venueAssignedCard > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.venueAssignedCard strong { color: #fff; overflow-wrap: anywhere; }
+.venueAssignedCard span { color: #aeb9ca; font-size: 11px; line-height: 1.35; }
+
+@media (max-width: 720px) {
+  .venueCreateForm { grid-template-columns: 1fr; }
+  .venueCreateForm .saveResultBtn { width: 100%; }
+}
+
+@media (max-width: 520px) {
+  .poolVenueEditor { grid-template-columns: 1fr; }
+  .poolVenueEditor .saveResultBtn { width: 100%; }
+}
+
+/* Pool schedule: venue + time */
+.poolListSchedule {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.poolVenueBadge,
+.poolTimeBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 25px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(159,193,255,.24);
+  background: rgba(119,168,255,.08);
+  color: #d7e5ff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.poolVenueBadge i,
+.poolTimeBadge i { color: #9fc1ff; }
+
+.poolVenueBadge.missing,
+.poolTimeBadge.missing {
+  color: #8e9caf;
+  border-color: rgba(255,255,255,.09);
+  background: rgba(255,255,255,.025);
+}
+
+.poolVenueBadge.missing i,
+.poolTimeBadge.missing i { color: #77869b; }
+
+.poolScheduleEditor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 9px;
+  align-items: end;
+  min-width: 0;
+}
+
+/* Keep venue on its own row and let Date + Starts share the next row. */
+.poolScheduleEditor .scheduleVenueField {
+  grid-column: 1 / -1;
+}
+
+.poolScheduleEditor label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.poolScheduleEditor label > span {
+  color: #aeb9ca;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.poolScheduleEditor select,
+.poolScheduleEditor input {
+  width: 100%;
+  min-height: 40px;
+  border-radius: 9px;
+  border: 1px solid rgba(255,255,255,.16);
+  background: #0d1724;
+  color: #fff;
+  padding: 8px 10px;
+  box-sizing: border-box;
+}
+
+.poolScheduleEditor .scheduleSaveBtn {
+  grid-column: 1 / -1;
+  justify-self: stretch;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 520px) {
+  .poolScheduleEditor { grid-template-columns: 1fr; }
+  .poolScheduleEditor .scheduleVenueField,
+  .poolScheduleEditor .scheduleSaveBtn {
+    grid-column: auto;
+  }
+}
+
+/* Match editor permissions */
+.editorManager .editorCreateForm {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+}
+
+.editorManager .editorCreateForm label {
+  min-width: 0;
+}
+
+.editorPermissionNote {
+  margin-top: 10px;
+}
+
+.resultChoice:disabled,
+.playerResultControls input:disabled,
+.playerResultControls select:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 720px) {
+  .editorManager .editorCreateForm {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Tournament picker on the matches page */
+.matchesTopControls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.matchesTopControls label {
+  color: #e7ecff;
+}
+
+.matchesTopControls input,
+.tournamentPicker {
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.04);
+  color: #e7ecff;
+  min-height: 38px;
+}
+
+.matchesTopControls input {
+  width: 220px;
+}
+
+.tournamentPicker {
+  width: min(460px, 52vw);
+  min-width: 260px;
+}
+
+.tournamentPicker option {
+  color: #111;
+  background: #fff;
+}
+
+.tournamentPickerError {
+  color: #ffb4b4;
+  font-size: 13px;
+}
+
+@media (max-width: 720px) {
+  .matchesTopControls {
+    width: 100%;
+  }
+
+  .matchesTopControls label {
+    width: 100%;
+  }
+
+  .tournamentPicker,
+  .matchesTopControls input {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+/* Manual player draw */
+.drawManager .venueManagerBody {
+  gap: 12px;
+}
+
+.drawStatusRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.drawStatusRow span {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.drawStatusRow .drawComplete {
+  color: #8fe2b8;
+}
+
+.manualDrawList {
+  display: grid;
+  gap: 8px;
+}
+
+.manualDrawRow {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(180px, 260px);
+  gap: 12px;
+  align-items: end;
+  padding: 10px;
+  border: 1px solid #33445d;
+  border-radius: 10px;
+  background: #0f1a2a;
+}
+
+.manualDrawPlayer {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.manualDrawPlayer strong,
+.manualDrawPlayer span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.manualDrawPlayer span {
+  color: #9db1cb;
+  font-size: 12px;
+}
+
+.manualDrawSelect {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  color: #a9bdd5;
+}
+
+.manualDrawSelect select {
+  width: 100%;
+  min-width: 0;
+}
+
+.drawActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 680px) {
+  .manualDrawRow {
+    grid-template-columns: 1fr;
+  }
+
+  .drawActions .saveResultBtn {
+    width: 100%;
+  }
+}
+
+/* Pool result matrix ----------------------------------------------------- */
+.poolMatrixHelp {
+  line-height: 1.45;
+}
+
+.poolMatrixMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.poolMatrixMeta span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 1px solid #33445d;
+  border-radius: 999px;
+  background: #0f1a2a;
+  color: #c5d5ea;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+.poolMatrixScroll {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #33445d;
+  border-radius: 10px;
+  background: #0b1320;
+  -webkit-overflow-scrolling: touch;
+}
+
+.poolMatrixTable {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+  color: #e7ecff;
+}
+
+.poolMatrixTable th,
+.poolMatrixTable td {
+  min-width: 72px;
+  height: 44px;
+  padding: 5px 6px;
+  border-right: 1px solid #26364c;
+  border-bottom: 1px solid #26364c;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.poolMatrixTable thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #142033;
+  color: #f4f7ff;
+  font-weight: 700;
+}
+
+.poolMatrixTable tr:last-child th,
+.poolMatrixTable tr:last-child td {
+  border-bottom: 0;
+}
+
+.poolMatrixTable th:last-child,
+.poolMatrixTable td:last-child {
+  border-right: 0;
+}
+
+.poolMatrixCorner,
+.poolMatrixRowHead {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  min-width: 118px !important;
+  max-width: 160px;
+  text-align: left !important;
+  background: #142033 !important;
+}
+
+.poolMatrixPlayerHead {
+  min-width: 88px !important;
+  max-width: 120px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.poolMatrixRowHead {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.poolMatrixCell {
+  background: #0d1724;
+  transition: background-color .15s ease, box-shadow .15s ease;
+}
+
+.poolMatrixCell input {
+  width: 62px;
+  min-width: 0;
+  height: 34px;
+  padding: 4px 5px;
+  border: 1px solid #40536f;
+  border-radius: 7px;
+  background: #09121f;
+  color: #fff;
+  text-align: center;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.poolMatrixCell input:focus {
+  outline: 2px solid #67a2ff;
+  outline-offset: 1px;
+}
+
+.poolMatrixCell input:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+.poolMatrixDiagonal {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 32px;
+  border-radius: 6px;
+  background: #857a00;
+  color: #fff7a6;
+  font-weight: 700;
+}
+
+.poolMatrixNoMatch {
+  color: #607087;
+}
+
+.poolMatrixCell.matrixWinner {
+  background: rgba(35, 133, 92, .18);
+}
+
+.poolMatrixCell.matrixWinner input {
+  border-color: #3fa576;
+}
+
+.poolMatrixCell.matrixLoser {
+  background: rgba(154, 67, 78, .13);
+}
+
+.poolMatrixCell.matrixDirty {
+  box-shadow: inset 0 -2px 0 #5b91e8;
+}
+
+.poolMatrixSummaryHead,
+.poolMatrixSummary {
+  min-width: 78px !important;
+  background: #101b2a;
+  font-variant-numeric: tabular-nums;
+}
+
+.poolMatrixPlace {
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.positiveScore {
+  color: #8fe2b8;
+}
+
+.negativeScore {
+  color: #ff9aa8;
+}
+
+.poolMatrixLegend {
+  margin-top: 10px;
+  line-height: 1.45;
+}
+
+.poolMatrixActions {
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 720px) {
+  .poolMatrixTable th,
+  .poolMatrixTable td {
+    min-width: 66px;
+  }
+
+  .poolMatrixCorner,
+  .poolMatrixRowHead {
+    min-width: 96px !important;
+    max-width: 120px;
+  }
+
+  .poolMatrixPlayerHead {
+    min-width: 76px !important;
+  }
+
+  .poolMatrixCell input {
+    width: 54px;
+  }
+
+  .poolMatrixActions .saveResultBtn,
+  .poolMatrixActions .miniBtn {
+    flex: 1 1 150px;
+  }
+}
+
+/* Unregistered player names ---------------------------------------------- */
+.playerRenameList {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.playerRenameRow {
+  display: grid;
+  grid-template-columns: minmax(150px, 220px) minmax(220px, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+  padding: 12px;
+  border: 1px solid #33445d;
+  border-radius: 10px;
+  background: #0f1a2a;
+}
+
+.playerRenameIdentity {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.playerRenameIdentity strong {
+  overflow-wrap: anywhere;
+}
+
+.playerRenameIdentity span,
+.playerRenameField span {
+  color: #91a5c2;
+  font-size: 12px;
+}
+
+.playerRenameField {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.playerRenameField input {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 7px 10px;
+  border: 1px solid #40536f;
+  border-radius: 8px;
+  background: #09121f;
+  color: #fff;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.playerRenameField input:focus {
+  outline: 2px solid #67a2ff;
+  outline-offset: 1px;
+}
+
+.playerRenameSave {
+  min-width: 92px;
+  height: 40px;
+}
+
+@media (max-width: 760px) {
+  .playerRenameRow {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+
+  .playerRenameSave {
+    width: 100%;
+  }
+}
+
+/* Player match finder ---------------------------------------------------- */
+.playerFinderSearchRow {
+  display: flex;
+  gap: 10px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+
+.playerFinderSearchField {
+  display: grid;
+  gap: 5px;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.playerFinderSearchField span {
+  color: #91a5c2;
+  font-size: 12px;
+}
+
+.playerFinderSearchField input {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 8px 11px;
+  border: 1px solid #40536f;
+  border-radius: 8px;
+  background: #09121f;
+  color: #fff;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.playerFinderSearchField input:focus {
+  outline: 2px solid #67a2ff;
+  outline-offset: 1px;
+}
+
+.playerFinderResults {
+  display: grid;
+  gap: 7px;
+  margin-top: 10px;
+  max-height: 330px;
+  overflow: auto;
+}
+
+.playerFinderResult {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #33445d;
+  border-radius: 9px;
+  background: #0f1a2a;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.playerFinderResult:hover,
+.playerFinderResult:focus-visible {
+  border-color: #67a2ff;
+  background: #142238;
+}
+
+.playerFinderResult > span:first-child {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.playerFinderResult small,
+.playerMatchHeader span,
+.playerMatchCardTop span {
+  color: #91a5c2;
+}
+
+.playerFinderMmr {
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.playerFinderMmr.guest {
+  font-weight: 400;
+  color: #91a5c2;
+}
+
+.playerMatchList {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.playerMatchHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #33445d;
+}
+
+.playerMatchHeader > div {
+  display: grid;
+  gap: 2px;
+}
+
+.playerMatchCard {
+  width: 100%;
+  display: grid;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid #33445d;
+  border-radius: 10px;
+  background: #0f1a2a;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.playerMatchCard:hover,
+.playerMatchCard:focus-visible {
+  border-color: #67a2ff;
+  background: #142238;
+}
+
+.playerMatchCardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 12px;
+}
+
+.playerMatchCardTop > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.playerMatchStatus {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.playerMatchStatus.played {
+  background: rgba(50, 180, 110, 0.16);
+  color: #83e3ad;
+  border: 1px solid rgba(50, 180, 110, 0.45);
+}
+
+.playerMatchStatus.pending {
+  background: rgba(225, 169, 60, 0.15);
+  color: #f0c86f;
+  border: 1px solid rgba(225, 169, 60, 0.42);
+}
+
+.playerMatchMeta {
+  display: flex;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  color: #b7c5d9;
+  font-size: 13px;
+}
+
+.playerMatchMeta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 720px) {
+  .playerMatchCardTop,
+  .playerMatchHeader {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .playerMatchStatus {
+    align-self: flex-start;
+  }
+}
+
+/* Manual advancement ------------------------------------------------------ */
+.manualAdvancePanel {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #33445d;
+}
+
+.manualAdvanceHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.manualAdvanceTitle {
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.manualAdvanceSub {
+  margin-top: 4px;
+  max-width: 820px;
+  color: #9fb0c7;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.manualAdvanceRoutes {
+  display: grid;
+  gap: 10px;
+}
+
+.manualAdvanceRoute {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(250px, 1.15fr);
+  gap: 14px;
+  align-items: end;
+  padding: 12px;
+  border: 1px solid #33445d;
+  border-radius: 10px;
+  background: #0f1a2a;
+}
+
+.manualAdvanceDestination {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.manualAdvanceDestination strong {
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.manualAdvanceDestination span {
+  color: #91a5c2;
+  font-size: 12px;
+}
+
+.manualAdvanceSelect {
+  display: grid;
+  gap: 5px;
+}
+
+.manualAdvanceSelect > span {
+  color: #b7c5d9;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.manualAdvanceSelect select {
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 9px;
+  border: 1px solid #455b78;
+  border-radius: 7px;
+  background: #111d2f;
+  color: #ffffff;
+}
+
+.resultMessage.warning.manualAdvanceWarning {
+  color: #f5d98b;
+  border: 1px solid rgba(225, 169, 60, 0.38);
+  background: rgba(225, 169, 60, 0.10);
+}
+
+.manualAdvanceActions {
+  margin-top: 12px;
+  justify-content: flex-end;
+}
+
+@media (max-width: 760px) {
+  .manualAdvanceHeader {
+    flex-direction: column;
+  }
+
+  .manualAdvanceRoute {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Independent desktop scrolling -------------------------------------------
+   The tournament tree and the result/matrix panel each get their own
+   vertical scrollbar. Mouse-wheel scrolling is consumed immediately by
+   whichever side the pointer is over. */
+@media (min-width: 1501px) {
+  .matchWorkspace {
+    align-items: stretch;
+    height: calc(100vh - 32px);
+    min-height: 520px;
+  }
+
+  .matchTreeColumn,
+  .matchResultPanel {
+    box-sizing: border-box;
+    height: 100%;
+    min-height: 0;
+    overflow-y: scroll;
+    overflow-x: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+
+  .matchTreeColumn {
+    padding-right: 8px;
+  }
+
+  .matchResultPanel {
+    position: static;
+    top: auto;
+  }
+}
+
+/* When the layout stacks, return to normal page scrolling. */
+@media (max-width: 1500px) {
+  .matchWorkspace {
+    height: auto;
+    min-height: 0;
+  }
+
+  .matchTreeColumn,
+  .matchResultPanel {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    scrollbar-gutter: auto;
+  }
+}
+
+/* Stage-wide advancement ------------------------------------------------- */
+.stageAdvancePanel {
+  margin-top: 14px;
+}
+
+.stageAdvancePoolSummary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.stageAdvancePoolSummaryItem {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid var(--panel-border, #314157);
+  border-radius: 8px;
+  padding: 9px 10px;
+  min-width: 0;
+}
+
+.stageAdvancePoolSummaryItem strong,
+.stageAdvancePoolSummaryItem span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.stageAdvancePoolSummaryItem span {
+  opacity: .78;
+  white-space: nowrap;
+}
+
+.stageAdvanceRoute .advancingPlayerInfo {
+  min-width: 220px;
+}
+
+.stageAdvanceTarget {
+  opacity: .76;
+  font-size: .9em;
+}
+
+@media (max-width: 760px) {
+  .stageAdvancePoolSummary {
+    grid-template-columns: 1fr;
+  }
+
+  .stageAdvanceRoute .advancingPlayerInfo {
+    min-width: 0;
+  }
+}
+
+/* Make a player's finishing position in the source pool explicit in the
+   stage-wide advancement editor. */
+.stageAdvancePlacement {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin-top: 4px;
+  padding: 2px 7px;
+  border: 1px solid rgba(126, 168, 255, 0.38);
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.01em;
+}
+
+
+/* Wildcards choose both the eliminated player and the destination pool. */
+.wildcardAdvanceControls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, .72fr);
+  gap: 10px;
+  align-items: end;
+}
+
+@media (max-width: 980px) {
+  .wildcardAdvanceControls {
+    grid-template-columns: 1fr;
+  }
+}
