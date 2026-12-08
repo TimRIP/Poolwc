@@ -106,3 +106,17 @@ dialog{background:#182231;border:1px solid rgba(255,255,255,.19);border-radius:1
 .builder-version{font-size:11px;color:#8ee6b7;font-weight:700;vertical-align:middle;border:1px solid #347a62;padding:3px 7px;border-radius:20px;margin-left:6px}
 .pool-config .knockout-bestof-setting{border:1px solid #4d9d83;border-radius:7px;background:#183c37;padding:9px;color:#b9ffdf;font-size:13px;font-weight:750}
 .pool-config .knockout-bestof-setting select{margin-top:5px;background:#101d2d;color:white}
+
+/* Template library */
+.template-section{margin-top:22px;border-top:1px solid #334961;padding-top:18px}.template-section .tournament{gap:12px}.template-section .actions{display:flex;flex-wrap:wrap;gap:8px}.template-section button{white-space:nowrap}
+
+/* v29: stage-level advancing/eliminated player swap and reversal. */
+.stage-replacements{margin:16px 0;padding:14px;border:1px solid #42658a;background:#13283d;border-radius:12px}
+.stage-replacements h3{margin:0 0 6px;font-size:17px}
+.stage-replacements form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.stage-replacements form label{display:grid;gap:5px;font-size:12px;font-weight:700;color:#cbdaf0}
+.stage-replacements select{width:100%;min-width:0}
+.stage-replacements form button{grid-column:1/-1;background:#236a51;border-color:#50ad83}
+.replacement-record{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #36516a;margin-top:10px}
+.replacement-record button{white-space:nowrap}
+@media(max-width:620px){.stage-replacements form{grid-template-columns:1fr}.replacement-record{flex-direction:column;align-items:flex-start}}

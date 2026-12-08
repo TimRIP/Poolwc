@@ -1,6 +1,6 @@
 'use strict';
 // Standalone offline prototype: intentionally separate from PoolApi and its SQL database.
-const DB_NAME='pool-offline-preview', STORE='tournaments', DB_VERSION=1;
+const DB_NAME='pool-offline-preview', STORE='tournaments', TEMPLATE_STORE='templates', DB_VERSION=2;
 let db, currentId=null, currentTab='matches', deferredInstallPrompt=null;
 const $=id=>document.getElementById(id);
 const id=()=>crypto.randomUUID?.()||'p'+Date.now()+Math.random().toString(36).slice(2);
@@ -11,7 +11,64 @@ const all=async()=>{const ts=await transaction('readonly',s=>s.getAll());return 
 const get=async k=>{const t=await transaction('readonly',s=>s.get(k));return t?PoolEngine.migrate(t):t;};
 const put=t=>transaction('readwrite',s=>s.put(t));
 const remove=k=>transaction('readwrite',s=>s.delete(k));
-function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window))return reject(new Error('IndexedDB is unavailable.'));const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window))return reject(new Error('IndexedDB is unavailable.'));const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'});if(!d.objectStoreNames.contains(TEMPLATE_STORE))d.createObjectStore(TEMPLATE_STORE,{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+function templateTransaction(mode,operation){return new Promise((resolve,reject)=>{const tx=db.transaction(TEMPLATE_STORE,mode),req=operation(tx.objectStore(TEMPLATE_STORE));req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);tx.onerror=()=>reject(tx.error);});}
+const allTemplates=()=>templateTransaction('readonly',store=>store.getAll());
+const getTemplate=key=>templateTransaction('readonly',store=>store.get(key));
+const putTemplate=item=>templateTransaction('readwrite',store=>store.put(item));
+const removeTemplate=key=>templateTransaction('readwrite',store=>store.delete(key));
+function cleanTemplatePlans(plans){
+ // Copy only the builder configuration; deliberately exclude tournament names, players, IDs, results and runtime stages.
+ return plans.map((stage,stageIndex)=>({name:String(stage.name||`Stage ${stageIndex+1}`).slice(0,100),pools:(stage.pools||[]).map((pool,poolIndex)=>({
+  name:String(pool.name||`Pool ${poolIndex+1}`).slice(0,100),
+  format:pool.format,rounds:Number(pool.rounds)||3,tableSize:Number(pool.tableSize)||4,
+  bestOf:Number(pool.bestOf)||1,pointOrder:pool.pointOrder==='ascending'?'ascending':'descending',
+  routes:Array.isArray(pool.routes)?pool.routes.map(x=>String(x)):null,
+  advance:Number(pool.advance)||0
+ })),wildcards:(stage.wildcards||[]).map(w=>({destination:String(w.destination)}))}));
+}
+function verifyTemplate(item){
+ if(!item||typeof item!=='object'||typeof item.label!=='string'||!item.label.trim()||item.label.length>120||!Number.isInteger(item.playerCount)||item.playerCount<2||item.playerCount>100||!['up','down'].includes(item.direction)||!Number.isInteger(item.standard)||item.standard<1||item.standard>1000000||!Array.isArray(item.plans)||!item.plans.length||item.plans.length>12)throw Error('Invalid template.');
+ for(let i=0;i<item.plans.length;i++){const stage=item.plans[i];if(!stage||!Array.isArray(stage.pools)||stage.pools.length>50)throw Error('Invalid template pools.');for(const pool of stage.pools){if(!PoolEngine.supported.includes(pool.format)||!Array.isArray(pool.routes)&&i!==item.plans.length-1||Array.isArray(pool.routes)&&pool.routes.some(x=>x!=='eliminated'&&(!Number.isInteger(Number(x))||Number(x)<=i||Number(x)>=item.plans.length)))throw Error('Invalid template routes.');}}
+ return item;
+}
+function templateFromPlans(label,playerCount,direction,standard,plans){
+ return verifyTemplate({id:id(),label:label.trim(),playerCount,direction,standard,plans:cleanTemplatePlans(plans),createdAt:Date.now()});
+}
+function freshTemplatePlans(template){
+ return template.plans.map((stage,stageIndex)=>({key:id(),name:stage.name,format:stage.pools[0]?.format||'roundrobin',poolCount:stage.pools.length,wildcards:(stage.wildcards||[]).map(w=>({key:id(),destination:String(w.destination)})),pools:stage.pools.map((pool,poolIndex)=>({key:id(),name:pool.name||`Pool ${poolIndex+1}`,format:pool.format,rounds:pool.rounds,tableSize:pool.tableSize,bestOf:pool.bestOf,pointOrder:pool.pointOrder,advance:pool.advance,routes:Array.isArray(pool.routes)?[...pool.routes]:null}))}));
+}
+async function renderTemplates(){
+ const el=$('templateList');if(!el)return;
+ const items=(await allTemplates()).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+ el.innerHTML=items.length?items.map(t=>`<div class="tournament"><div><strong>${safe(t.label)}</strong><div class="muted-line">${t.playerCount} players · ${t.plans.length} stage(s) · Structure only — no tournament or player names</div></div><div class="actions"><button type="button" data-load-template="${safe(t.id)}" class="primary">Use template</button><button type="button" data-delete-template="${safe(t.id)}" class="danger">Delete</button></div></div>`).join(''):'<p class="muted compact">No saved templates. Create one from Tournament Builder or an existing tournament.</p>';
+}
+async function saveTemplateFromBuilder(){
+ const plans=readPlans(),f=new FormData($('newTournamentForm'));
+ const fallback=`${Number(f.get('playerCount'))} players · ${plans.length} stages`;
+ const label=prompt('Template name (only used to identify the template):',fallback)?.trim();if(!label)return;
+ const template=templateFromPlans(label,Number(f.get('playerCount')),String(f.get('direction')),Number(f.get('standard')),plans);
+ await putTemplate(template);notice('Template saved: '+label+'. Tournament name and player names were not saved.');
+}
+async function saveTemplateFromTournament(tournamentId=currentId){
+ const t=await get(tournamentId);if(!t)throw Error('Tournament not found.');if(!Array.isArray(t.stagePlans)||!t.stagePlans.length)throw Error('This tournament has no saved builder structure. Create a tournament with the stage builder to save a template.');
+ const fallback=`${t.players.length} players · ${t.stagePlans.length} stages`;
+ const label=prompt('Template name (only used to identify the template):',fallback)?.trim();if(!label)return;
+ const template=templateFromPlans(label,t.players.length,t.direction,t.standard,t.stagePlans);
+ await putTemplate(template);await renderTemplates();notice('Template saved: '+label+'. Tournament name, player identities, scores and results were excluded.');
+}
+async function loadTemplate(key){
+ const template=verifyTemplate(await getTemplate(key));
+ $('newTournamentForm').reset();$('newTournamentForm').elements.name.value='';
+ $('newTournamentForm').elements.direction.value=template.direction;
+ $('newTournamentForm').elements.standard.value=String(template.standard);
+ $('playerCount').value=String(template.playerCount);
+ plannedStageRows=freshTemplatePlans(template);
+ $('newTournamentPanel').hidden=false;$('tournamentChooser').hidden=true;$('tournamentView').hidden=true;
+ renderCreationPlayers(Array.from({length:template.playerCount},(_,i)=>'Player'+(i+1)));
+ $('newTournamentForm').elements.name.focus();notice(`Template "${template.label}" loaded. Enter a new tournament name.`);
+}
+
 const playerName=(t,pid)=>t.players.find(p=>p.id===pid)?.name||'Unknown';
 const playerTarget=(t,p)=>p.handicap??t.standard;
 const formatDate=d=>new Date(d).toLocaleDateString();
@@ -33,7 +90,7 @@ for(const m of t.matches){if(!m.winner)continue;const a=index.get(m.a),b=index.g
 const diff=t.direction==='down'?(m.scoreB-m.scoreA):(m.scoreA-m.scoreB);a.margin+=diff;b.margin-=diff;}
 rows.sort((a,b)=>b.wins-a.wins||b.margin-a.margin||a.name.localeCompare(b.name));const stage=PoolEngine.active(t);if(stage.format==='beerpot'&&stage.placements.length===stage.players.length)rows.sort((a,b)=>stage.placements.indexOf(a.id)-stage.placements.indexOf(b.id));
 rows.forEach((r,i)=>{const prev=rows[i-1];r.place=stage.format==='beerpot'&&stage.placements.length===stage.players.length?i+1:(i>0&&prev.wins===r.wins&&prev.margin===r.margin?prev.place:i+1);});return rows;}
-async function renderList(){const tournaments=(await all()).sort((a,b)=>b.updatedAt-a.updatedAt);$('tournamentList').innerHTML=tournaments.length?tournaments.map(t=>`<div class="tournament"><div><strong>${safe(t.name)}</strong><div class="muted-line">${t.players.length} players · ${t.matches.filter(m=>m.winner).length}/${t.matches.length} finished · ${t.direction==='down'?'Down to 0':'Up to target'} · ${safe(formatDate(t.updatedAt))}</div></div><button data-open="${safe(t.id)}">Open</button></div>`).join(''):'<p class="muted">No local tournaments yet. Create one to start.</p>';}
+async function renderList(){const tournaments=(await all()).sort((a,b)=>b.updatedAt-a.updatedAt);$('tournamentList').innerHTML=tournaments.length?tournaments.map(t=>`<div class="tournament"><div><strong>${safe(t.name)}</strong><div class="muted-line">${t.players.length} players · ${t.matches.filter(m=>m.winner).length}/${t.matches.length} finished · ${t.direction==='down'?'Down to 0':'Up to target'} · ${safe(formatDate(t.updatedAt))}</div></div><div class="actions"><button type="button" data-template-from="${safe(t.id)}">Save template</button><button type="button" data-open="${safe(t.id)}">Open</button></div></div>`).join(''):'<p class="muted">No local tournaments yet. Create one to start.</p>';}
 async function renderTournament(){if(!currentId)return;const t=await get(currentId);if(!t){currentId=null;return home();}// Also resume tournaments completed under v10 before automatic advancement existed.
 const resumed=autoAdvancePlannedStage(t);
 if(resumed?.success){t.updatedAt=Date.now();await put(t);notice(resumed.message);}
@@ -45,6 +102,85 @@ renderPoolMatrices(t);
 if(typeof renderPoolVisualization==='function')renderPoolVisualization(t);
 $('playersList').innerHTML=t.players.map((p,seat)=>`<div class="player"><div class="muted-line">Starting seat ${seat+1}</div><label class="muted-line">Name <input type="text" maxlength="100" value="${safe(p.name)}" data-rename="${safe(p.id)}"></label><div class="player-fields"><label class="muted-line">Handicap <input type="number" min="1" max="1000000" placeholder="Standard" value="${p.handicap??''}" data-handicap="${safe(p.id)}"></label><button data-save-handicap="${safe(p.id)}">Save player</button></div></div>`).join('');renderStages(t);}
 
+// Stage-level replacements preserve the configured destination totals, even when
+// the eliminated and advancing players come from different pools.
+function stagePlayerRoutes(t,stage){
+ const index=Number.isInteger(stage.planIndex)?stage.planIndex:t.stages.indexOf(stage);
+ const pools=stage.pools?.length?stage.pools:[stage];
+ const result=[];
+ for(let i=0;i<pools.length;i++){
+  const pool=pools[i],planned=t.stagePlans?.[index]?.pools?.[i];
+  if(!Array.isArray(planned?.routes)||!PoolEngine.ready(pool))continue;
+  const rank=PoolEngine.ranking(pool);
+  for(let j=0;j<rank.length;j++)result.push({pid:rank[j],pool,poolIndex:i,route:pool.routeOverrides?.[rank[j]]??planned.routes[j]});
+ }
+ return result;
+}
+function stageReplacementAllowed(t,stage){
+ const index=Number.isInteger(stage.planIndex)?stage.planIndex:t.stages.indexOf(stage);
+ if(!PoolEngine.ready(stage)||!t.stagePlans?.[index]?.pools?.some(p=>Array.isArray(p.routes)))return false;
+ return !t.stages.some(s=>(Number.isInteger(s.planIndex)?s.planIndex:t.stages.indexOf(s))>index&&stageHasResults(s));
+}
+function changeStageReplacement(t,stageId,outId,inId,undoId=null){
+ const stage=t.stages.find(s=>s.id===stageId);
+ if(!stage||!stageReplacementAllowed(t,stage))throw Error('Complete the stage first. Replacements cannot change later stages that already contain results.');
+ const index=Number.isInteger(stage.planIndex)?stage.planIndex:t.stages.indexOf(stage);
+ const pools=stage.pools?.length?stage.pools:[stage],plans=t.stagePlans[index].pools;
+ const rows=stagePlayerRoutes(t,stage),byId=new Map(rows.map(r=>[r.pid,r]));
+ const swaps=stage.replacementSwaps||[];
+ let undoRecord=null;
+ if(undoId){undoRecord=swaps.find(x=>x.id===undoId);if(!undoRecord)throw Error('Replacement is no longer available to undo.');outId=undoRecord.outId;inId=undoRecord.inId;}
+ const outgoing=byId.get(outId),incoming=byId.get(inId);
+ if(!outgoing||!incoming||outId===inId)throw Error('Choose an advancing and an eliminated player from this stage.');
+ const wildcards=new Set(Object.values(stage.wildcardSelections||{}));
+ if(!undoRecord){
+  if(outgoing.route==='eliminated'||incoming.route!=='eliminated')throw Error('Select one progressing player and one eliminated player.');
+  if(wildcards.has(inId))throw Error('This eliminated player already has a wildcard. Select a different player.');
+  if(swaps.some(x=>[x.outId,x.inId].includes(outId)||[x.outId,x.inId].includes(inId)))throw Error('A player in this replacement has already been swapped. Undo that replacement first.');
+ }else if(outgoing.route!=='eliminated'||incoming.route!==undoRecord.destination){
+  throw Error('This replacement was changed after saving and cannot be undone safely.');
+ }
+ const destination=undoRecord?.destination||outgoing.route;
+ if(destination==='eliminated'||!/^\d+$/.test(String(destination)))throw Error('Invalid replacement destination.');
+ const target=Number(destination);
+ if(target<=index||target>=t.stagePlans.length)throw Error('Invalid destination stage.');
+ // Build a complete map once so each player's destination follows their identity.
+ for(let i=0;i<pools.length;i++){
+  const pool=pools[i],rank=PoolEngine.ranking(pool),planned=plans[i];
+  if(!pool.routeOverrides)pool.routeOverrides=Object.fromEntries(rank.map((pid,j)=>[pid,planned.routes[j]]));
+ }
+ outgoing.pool.routeOverrides[outId]=undoRecord?destination:'eliminated';
+ incoming.pool.routeOverrides[inId]=undoRecord?'eliminated':destination;
+ if(undoRecord)stage.replacementSwaps=swaps.filter(x=>x.id!==undoId);
+ else stage.replacementSwaps=[...swaps,{id:id(),outId,inId,destination,createdAt:Date.now()}];
+ // The total number of places routed to each stage must remain unchanged.
+ const original=t.stagePlans[index].pools.flatMap(p=>p.routes);
+ const actual=stagePlayerRoutes(t,stage).map(r=>r.route);
+ const count=(arr,v)=>arr.filter(x=>x===v).length;
+ for(const dest of new Set(original))if(count(actual,dest)!==count(original,dest))throw Error('The saved destination totals are inconsistent.');
+ if(stage.routesCommitted){
+  const ledger=t.routedEntrants||{};
+  const ids=ledger[target];
+  if(!Array.isArray(ids))throw Error('The destination stage has no saved incoming players.');
+  const oldId=undoRecord?inId:outId,newId=undoRecord?outId:inId;
+  const seat=ids.indexOf(oldId);
+  if(seat<0||ids.includes(newId))throw Error('Destination players have changed. Cannot safely replace this player.');
+  ids[seat]=newId;
+  // Rebuild any already created destination stage with its same ID. Do not
+  // modify any downstream stage with results.
+  const destStage=t.stages.find(s=>(Number.isInteger(s.planIndex)?s.planIndex:t.stages.indexOf(s))===target);
+  if(destStage){
+   if(stageHasResults(destStage))throw Error('The destination stage already has results. Replacement is blocked.');
+   const plan=t.stagePlans[target];
+   const next=PoolEngine.createMultiStage(plan.name,plan.pools,ids,t.direction);
+   next.id=destStage.id;next.planIndex=target;
+   const at=t.stages.indexOf(destStage);t.stages[at]=next;
+   if(t.activeStageId===next.id)t.matches=next.matches;
+  }
+  t.routedEntrants=ledger;
+ }
+ return {outgoing:playerName(t,outId),incoming:playerName(t,inId),destination:t.stagePlans[target].name,undone:!!undoRecord};
+}
 function renderStages(t){
  const active=PoolEngine.active(t);
  const selection=t.stages.map((s,i)=>`<button data-stage="${safe(s.id)}" class="${s.id===active.id?'primary':''}">${safe(s.name)} · ${s.players.length} players</button>`).join(' ');
@@ -61,16 +197,28 @@ function renderStages(t){
  const stageIndex=active.planIndex??t.stages.indexOf(active), wildcardSlots=t.stagePlans?.[stageIndex]?.wildcards||[];
  const sourceReady=PoolEngine.ready(active);
  const eliminatedPlayers=sourceReady?pools.flatMap((p,i)=>{const rank=PoolEngine.ranking(p),routes=t.stagePlans?.[stageIndex]?.pools?.[i]?.routes||[];return rank.filter((pid,k)=>(p.routeOverrides?.[pid]??routes[k])==='eliminated');}):[];
+ const replaceRows=stagePlayerRoutes(t,active);
+ const locked=!stageReplacementAllowed(t,active);
+ const involved=new Set((active.replacementSwaps||[]).flatMap(x=>[x.outId,x.inId]));
+ const wildcardPlayers=new Set(Object.values(active.wildcardSelections||{}));
+ const advancing=replaceRows.filter(x=>x.route!=='eliminated'&&!involved.has(x.pid));
+ const eliminated=replaceRows.filter(x=>x.route==='eliminated'&&!involved.has(x.pid)&&!wildcardPlayers.has(x.pid));
+ const replacementHelp=locked?'Complete all pools first. Replacements are locked when a later stage has results.':
+  'Choose an advancing player to remove and an eliminated player to take their destination. You can swap across pools.';
+ const replacements=(replaceRows.length&&((advancing.length&&eliminated.length)||(active.replacementSwaps||[]).length))?
+  `<section class="stage-replacements"><h3>Replace advancing player</h3><p class="muted compact">${replacementHelp}</p>${advancing.length&&eliminated.length&&!locked?
+   `<form data-stage-replace="${safe(active.id)}"><label>Advancing player<select name="out" required>${advancing.map(r=>`<option value="${safe(r.pid)}">${safe(playerName(t,r.pid))} · ${safe(r.pool.name)} → ${safe(t.stagePlans[Number(r.route)]?.name)}</option>`).join('')}</select></label><label>Eliminated player<select name="in" required>${eliminated.map(r=>`<option value="${safe(r.pid)}">${safe(playerName(t,r.pid))} · ${safe(r.pool.name)}</option>`).join('')}</select></label><button type="submit">Replace player</button></form>`:''}
+   ${(active.replacementSwaps||[]).map(r=>`<div class="replacement-record"><span><strong>${safe(playerName(t,r.inId))}</strong> replaced ${safe(playerName(t,r.outId))} → ${safe(t.stagePlans[Number(r.destination)]?.name)}</span><button type="button" data-undo-replace="${safe(r.id)}" data-replace-stage="${safe(active.id)}" ${locked?'disabled':''}>Undo replacement</button></div>`).join('')}</section>`:'';
  const used=new Set(Object.values(active.wildcardSelections||{}));
  const wildcardControls=wildcardSlots.length?`<section class="wildcard-builder"><h3>Wildcards</h3><p class="muted compact">Choose one eliminated player for each wildcard after all pools finish. These players join the selected destination stage.</p>${wildcardSlots.map((w,j)=>`<label class="wildcard-pick">Wildcard ${j+1} → ${safe(t.stagePlans[Number(w.destination)]?.name||'Stage')}<select data-wildcard-pick="${safe(w.id)}" ${sourceReady?'':'disabled'}><option value="">Choose eliminated player</option>${eliminatedPlayers.map(pid=>`<option value="${safe(pid)}" ${(active.wildcardSelections?.[w.id]||'')===pid?'selected':''} ${used.has(pid)&&active.wildcardSelections?.[w.id]!==pid?'disabled':''}>${safe(playerName(t,pid))}</option>`).join('')}</select></label>`).join('')}<button type="button" data-save-wildcards ${sourceReady?'':'disabled'}>Save wildcards and advance</button>${sourceReady?'':'<p class="muted compact">Finish all pools to choose wildcard players.</p>'}</section>`:'';
- $('stagesList').innerHTML=`<div class="actions">${selection}</div><p class="muted compact">${safe(active.name)} · ${active.players.length} players remaining · ${PoolEngine.ready(active)?'All pools finished':'In progress'}</p><div class="pool-config-grid">${poolCards}</div>${wildcardControls}`;
+ $('stagesList').innerHTML=`<div class="actions">${selection}</div><p class="muted compact">${safe(active.name)} · ${active.players.length} players remaining · ${PoolEngine.ready(active)?'All pools finished':'In progress'}</p><div class="pool-config-grid">${poolCards}</div>${replacements}${wildcardControls}`;
  $('plannedStageProgress').innerHTML=formatPlannedProgress(t);
- $('nextStageForm').querySelector('[name="count"]').max=active.players.length;
- $('nextStageForm').hidden=!!t.stagePlans?.length; // The planned pool-routing controls take precedence.
+
+
 
 }
 
-async function home(){$('tournamentChooser').hidden=false;$('newTournamentPanel').hidden=true;$('tournamentView').hidden=true;currentId=null;await renderList();}
+async function home(){$('tournamentChooser').hidden=false;$('newTournamentPanel').hidden=true;$('tournamentView').hidden=true;currentId=null;await renderList();await renderTemplates();}
 // Advance a completed planned stage immediately, using the pool-specific qualified players.
 // A tied cutoff is never silently resolved: the user can explicitly select qualifiers.
 function usesPlaceRouting(t){return !!t.stagePlans?.some(plan=>plan.pools?.some(pool=>Array.isArray(pool.routes)));}
@@ -96,7 +244,7 @@ function autoAdvanceRoutedStage(t){
    }
    if(override){
     const count=x=>Object.values(override).filter(v=>v===x).length;
-    for(const dest of new Set(plan.routes))if(count(dest)!==plan.routes.filter(x=>x===dest).length)throw Error('Destination totals changed in '+pool.name);
+    if(!active.replacementSwaps?.length)for(const dest of new Set(plan.routes))if(count(dest)!==plan.routes.filter(x=>x===dest).length)throw Error('Destination totals changed in '+pool.name);
     if(Object.keys(override).length!==ranked.length||ranked.some(pid=>!Object.hasOwn(override,pid)))throw Error('Incomplete player destinations in '+pool.name);
    }
    ranked.forEach((pid,i)=>{const dest=override?.[pid]??plan.routes[i];if(dest==='eliminated')return;
@@ -105,6 +253,11 @@ function autoAdvanceRoutedStage(t){
     (ledger[stageNum]??=[]).push(pid);
    });
   });
+  if(active.replacementSwaps?.length){
+   const expected=plans[currentIndex].pools.flatMap(p=>p.routes);
+   const actual=stagePlayerRoutes(t,active).map(r=>r.route);
+   for(const dest of new Set(expected))if(actual.filter(x=>x===dest).length!==expected.filter(x=>x===dest).length)throw Error('Replacement changed the number of advancement places.');
+  }
   const wildcardSlots=plans[currentIndex]?.wildcards||[];
   if(wildcardSlots.length){
    const eligible=new Set(pools.flatMap((pool,i)=>{const rank=PoolEngine.ranking(pool),plan=plans[currentIndex]?.pools?.[i];return rank.filter((pid,k)=>(pool.routeOverrides?.[pid]??plan.routes[k])==='eliminated');}));
@@ -155,6 +308,46 @@ function updateNextForQualifiers(t,currentIndex){
  rebuilt.id=next.id;
  t.stages[currentIndex+1]=rebuilt;
  if(t.activeStageId===next.id)t.matches=rebuilt.matches;
+}
+// After a completed stage is routed, edited player destinations must be
+// reflected in the *existing* unplayed destination stage, not only in the
+// Stage 1 labels. Preserve each destination seat and the stage ID.
+function syncCommittedPlayerRoutes(t,source,previousRoutes){
+ if(!source.routesCommitted)return;
+ const sourceIndex=Number.isInteger(source.planIndex)?source.planIndex:t.stages.indexOf(source);
+ const previous=previousRoutes; // [{pid,route}] before the edit
+ const current=stagePlayerRoutes(t,source);
+ const destinations=new Set([...previous,...current].map(r=>r.route).filter(v=>v!=='eliminated'));
+ const ledger=structuredClone(t.routedEntrants||{});
+ const updates=[];
+ for(const dest of destinations){
+  const target=Number(dest);
+  if(!Number.isInteger(target)||target<=sourceIndex||target>=t.stagePlans.length)throw Error('Invalid destination stage.');
+  const before=previous.filter(r=>String(r.route)===String(dest)).map(r=>r.pid);
+  const after=current.filter(r=>String(r.route)===String(dest)).map(r=>r.pid);
+  if(before.length!==after.length)throw Error('The saved number of players progressing to '+t.stagePlans[target].name+' cannot change.');
+  const slots=ledger[target];
+  if(!Array.isArray(slots))throw Error('The saved entrants for '+t.stagePlans[target].name+' are missing.');
+  const positions=before.map(pid=>slots.indexOf(pid));
+  if(positions.some(i=>i<0)||new Set(positions).size!==positions.length)throw Error('Destination entrants have changed; the replacement cannot be applied safely.');
+  const stage=t.stages.find(s=>(Number.isInteger(s.planIndex)?s.planIndex:t.stages.indexOf(s))===target);
+  if(stage&&stageHasResults(stage))throw Error('Cannot change destinations because '+stage.name+' already has results.');
+  updates.push({target,positions,after,stage});
+ }
+ // All validation is complete before changing the entrant ledger.
+ for(const update of updates)update.positions.forEach((seat,i)=>{ledger[update.target][seat]=update.after[i];});
+ for(const ids of Object.values(ledger))if(new Set(ids).size!==ids.length)throw Error('A player would appear twice in a destination stage.');
+ for(const update of updates){
+  if(!update.stage)continue;
+  const plan=t.stagePlans[update.target];
+  const replacement=PoolEngine.createMultiStage(plan.name,plan.pools,ledger[update.target],t.direction);
+  replacement.id=update.stage.id;
+  replacement.planIndex=update.target;
+  const stageIndex=t.stages.indexOf(update.stage);
+  t.stages[stageIndex]=replacement;
+  if(t.activeStageId===replacement.id)t.matches=replacement.matches;
+ }
+ t.routedEntrants=ledger;
 }
 async function change(mutator){const t=await get(currentId);if(!t)return;await mutator(t);t.updatedAt=Date.now();await put(t);await renderTournament();}
 function knockoutGameWinner(t,m,a,b){return scoreWinner(t,m,a,b);}
@@ -215,14 +408,14 @@ function download(name,data){const blob=new Blob([data],{type:'application/json'
 function validateImport(data){if(!data||data.format!=='pool-offline-preview-v1'||!Array.isArray(data.tournaments))throw Error('Not a valid Pool Offline backup.');if(data.tournaments.length>10000)throw Error('Backup is too large.');for(const t of data.tournaments){if(!t||typeof t.id!=='string'||typeof t.name!=='string'||!['up','down'].includes(t.direction)||!Number.isInteger(t.standard)||t.standard<1||!Array.isArray(t.players)||!Array.isArray(t.matches)||t.players.length>10000||t.matches.length>100000)throw Error('Backup contains invalid tournament data.');const pids=new Set(t.players.map(p=>p.id));if(pids.size!==t.players.length||t.players.some(p=>typeof p.id!=='string'||typeof p.name!=='string'||(p.handicap!==null&&p.handicap!==undefined&&(!Number.isInteger(p.handicap)||p.handicap<1)))||t.matches.some(m=>!pids.has(m.a)||!pids.has(m.b)||m.a===m.b||(m.winner!==null&&m.winner!==undefined&&m.winner!==m.a&&m.winner!==m.b)))throw Error('Invalid players or match data.');}return data.tournaments;}
 async function checkOfflineCache(){
  const status=$('offlineCacheStatus');if(!status)return;
- const files=['./index.html','./offline.html','./offline.css','./pool-online.css','./pool-match-results.css','./offline-engine.js?v=25','./offline-visualization.js?v=25','./offline.js?v=25','./offline-visualization.css','./offline.webmanifest','./offline-icon-192.png','./offline-icon-512.png'];
- const CACHE='pool-offline-preview-v25';
+ const files=['./index.html','./offline.html','./offline.css','./pool-online.css','./pool-match-results.css','./offline-engine.js?v=31','./offline-visualization.js?v=31','./offline.js?v=31','./offline-visualization.css','./manifest.json','./offline-icon-192.png','./offline-icon-512.png'];
+ const CACHE='pool-offline-preview-v32';
  status.textContent='Checking and downloading offline app files…';
  if(!window.isSecureContext){status.textContent='Not ready: open on localhost or HTTPS.';return;}
  if(!('serviceWorker' in navigator)){status.textContent='Not ready: service workers are unavailable in this browser.';return;}
  const bounded=(promise,ms)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Timed out after '+ms+' ms')),ms))]);
  try{
-  const registration=await bounded(navigator.serviceWorker.register('./offline-sw.js?v=25',{updateViaCache:'none'}),12000);
+  const registration=await bounded(navigator.serviceWorker.register('./offline-sw.js?v=31',{updateViaCache:'none'}),12000);
   await registration.update();
   let worker=null;
   for(let i=0;i<35;i++){
@@ -348,11 +541,14 @@ function formatPlannedProgress(t){
  const plans=t.stagePlans||[];if(!plans.length)return '<p class="muted compact">No planned stages.</p>';
  const active=PoolEngine.active(t),completed=t.stages.length;
  const cards=plans.map((s,i)=>`<div class="planned-stage"><div class="plan-heading"><span class="stage-number">STAGE ${i+1}</span><strong>${s.incoming??'?'} players remaining</strong><span class="muted-line">${i<completed?'Created':'Planned'}</span></div><strong>${safe(s.name)}</strong><div class="muted-line">${(s.pools||[]).map(p=>`${safe(p.name)}: ${p.size} players, ${p.advance} progress, ${p.size-p.advance} eliminated`).join(' · ')||'Legacy single-pool stage'} · ${(s.wildcards||[]).length} wildcard(s)</div></div>`).join('');
- const next=usesPlaceRouting(t)?null:plans[completed];return `<h3>Stage plan</h3><div class="planned-stages">${cards}</div>${next?`<button id="activatePlannedStage" type="button" class="primary" ${PoolEngine.ready(active)?'':'disabled'}>Create ${safe(next.name)} from qualifying players</button><p class="muted compact">${PoolEngine.ready(active)?'The next stage will start automatically when this stage finishes. If qualification is tied, choose players in each pool.':'Finish all pools to start the next stage automatically.'}</p>`:'<p class="muted compact">All planned stages have been created.</p>'}`;
+ return `<h3>Stage plan</h3><div class="planned-stages">${cards}</div>`;
 }
 async function start(){db=await openDB();try{await navigator.storage?.persist?.();}catch{}
 $('networkStatus').textContent=navigator.onLine?'Local database':'Offline · Local database';window.addEventListener('online',()=>{$('networkStatus').textContent='Local database';});window.addEventListener('offline',()=>{$('networkStatus').textContent='Offline · Local database';});
-$('newTournamentBtn').onclick=()=>{plannedStageRows=[makePlan('roundrobin',3)];$('newTournamentPanel').hidden=false;$('tournamentChooser').hidden=true;renderCreationPlayers();};$('cancelNew').onclick=home;
+$('newTournamentBtn').onclick=()=>{plannedStageRows=[makePlan('roundrobin',3)];$('newTournamentForm').reset();$('newTournamentPanel').hidden=false;$('tournamentChooser').hidden=true;renderCreationPlayers(Array.from({length:Number($('playerCount').value)},(_,i)=>'Player'+(i+1)));};$('cancelNew').onclick=home;
+$('saveCreationTemplate').onclick=async()=>{try{await saveTemplateFromBuilder();}catch(e){notice(e.message||String(e));}};
+$('saveTournamentTemplate').onclick=async()=>{try{await saveTemplateFromTournament();}catch(e){notice(e.message||String(e));}};
+$('templateList').onclick=async e=>{const load=e.target.closest('[data-load-template]'),del=e.target.closest('[data-delete-template]');try{if(load)await loadTemplate(load.dataset.loadTemplate);if(del&&confirm('Delete this saved template? This does not delete any tournaments.')){await removeTemplate(del.dataset.deleteTemplate);await renderTemplates();}}catch(err){notice(err.message||String(err));}};
 $('playerCount').onchange=()=>{capturePlannedStages();renderCreationPlayers();};
 $('generatePlayerNames').onclick=()=>{const count=Number($('playerCount').value);if(count<2||count>100)return notice('Enter a number from 2 to 100.');renderCreationPlayers(Array.from({length:count},(_,i)=>'Player'+(i+1)));};
 $('addPlannedStage').onclick=()=>{capturePlannedStages();if(plannedStageRows.length>=12)return notice('Up to 12 stages can be planned in this version.');const previous=plannedStageRows[plannedStageRows.length-1];const next=makePlan('knockout',Math.max(0,Math.min(2,previous.pools.reduce((n,p)=>n+p.advance,0))));next.name='Stage '+(plannedStageRows.length+1);plannedStageRows.push(next);renderPlannedStages();};
@@ -365,7 +561,7 @@ $('plannedStages').addEventListener('click',e=>{
  renderPlannedStages();});
 $('plannedStages').addEventListener('change',e=>{capturePlannedStages();if(e.target.matches('[data-pool-count],[data-place-route],[data-pool-format],[data-wildcard-dest]')){renderPlannedStages();if(e.target.matches('[data-pool-format]')){const field=$('plannedStages').querySelector('[data-pool-bestof]');if(e.target.value==='knockout' && !field)notice('Best Of setting could not be displayed; reload Pool v25.');}}});
 $('newTournamentForm').onsubmit=async e=>{e.preventDefault();try{const f=new FormData(e.target),requested=Number(f.get('playerCount')),names=[...$('creationPlayerList').querySelectorAll('input[data-created-player]')].map(x=>x.value.trim());if(!Number.isInteger(requested)||requested<2||requested>100||names.length!==requested)throw Error('Choose between 2 and 100 players.');if(names.some(x=>!x))throw Error('Every player needs a name.');const plans=readPlans();const players=names.map(name=>({id:id(),name,handicap:null})),standard=Number(f.get('standard'));if(!Number.isInteger(standard)||standard<1)throw Error('Invalid standard score.');const first=plans[0],st=PoolEngine.createMultiStage(first.name,first.pools,players.map(p=>p.id),String(f.get('direction')));st.planIndex=0;const t={id:id(),name:String(f.get('name')).trim(),direction:String(f.get('direction')),standard,players,matches:st.matches,stages:[st],stagePlans:plans,routedEntrants:{},activeStageId:st.id,updatedAt:Date.now()};await put(t);e.target.reset();currentId=t.id;currentTab='matches';await renderTournament();}catch(err){notice(err.message);}};
-$('tournamentList').onclick=e=>{const b=e.target.closest('[data-open]');if(b){currentId=b.dataset.open;currentTab='matches';renderTournament();}};
+$('tournamentList').onclick=async e=>{const save=e.target.closest('[data-template-from]');if(save){try{await saveTemplateFromTournament(save.dataset.templateFrom);}catch(error){notice(error.message||String(error));}return;}const b=e.target.closest('[data-open]');if(b){currentId=b.dataset.open;currentTab='matches';await renderTournament();}};
 $('backBtn').onclick=home;document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){currentTab=b.dataset.tab;renderTournament();}};
 $('matchesList').onclick=e=>{const b=e.target.closest('[data-score]');if(b)openScore(b.dataset.score);};
 $('scoreForm').onsubmit=async e=>{e.preventDefault();try{await saveScore();}catch(err){notice(err.message);}};
@@ -420,12 +616,10 @@ $('shufflePlayersBtn').onclick=async()=>{
  catch(err){notice(err.message||String(err));}
 };
 $('deleteTournamentBtn').onclick=async()=>{if(!confirm('Delete this offline tournament permanently? Export a backup first if you need it.'))return;await remove(currentId);await home();};
-$('exportBtn').onclick=async()=>download(`pool-offline-backup-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({format:'pool-offline-preview-v1',exportedAt:new Date().toISOString(),tournaments:await all()},null,2));
-$('importFile').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>20*1024*1024)throw Error('Backup exceeds 20 MB.');const data=validateImport(JSON.parse(await f.text()));if(!confirm(`Import ${data.length} tournament(s)? Existing tournaments with matching IDs will be replaced.`))return;for(const t of data)await put(t);await home();notice(`${data.length} tournament(s) imported.`);}catch(err){notice(err.message);}finally{e.target.value='';}};
+$('exportBtn').onclick=async()=>download(`pool-offline-backup-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({format:'pool-offline-preview-v1',exportedAt:new Date().toISOString(),tournaments:await all(),templates:await allTemplates()},null,2));
+$('importFile').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>20*1024*1024)throw Error('Backup exceeds 20 MB.');const parsed=JSON.parse(await f.text()),data=validateImport(parsed),templates=Array.isArray(parsed.templates)?parsed.templates.map(verifyTemplate):[];if(templates.length>1000)throw Error('Too many templates in backup.');if(!confirm(`Import ${data.length} tournament(s) and ${templates.length} template(s)? Matching IDs will be replaced.`))return;for(const t of data)await put(t);for(const template of templates)await putTemplate(template);await home();notice(`${data.length} tournament(s) and ${templates.length} template(s) imported.`);}catch(err){notice(err.message);}finally{e.target.value='';}};
 $('nextSwissRoundBtn').onclick=async()=>{try{await change(t=>PoolEngine.appendSwiss(PoolEngine.active(t)));}catch(e){notice(e.message);}};
 $('advanceKnockoutBtn').onclick=async()=>{try{await change(t=>PoolEngine.advanceKnockout(PoolEngine.active(t)));}catch(e){notice(e.message);}};
-$('plannedStageProgress').onclick=async e=>{if(!e.target.closest('#activatePlannedStage'))return;try{await change(t=>{const next=t.stagePlans?.[t.stages.length];if(!next)throw Error('No more planned stages.');if(usesPlaceRouting(t)){const outcome=autoAdvancePlannedStage(t);if(!outcome?.success)throw Error(outcome?.message||'Cannot route players yet.');}else PoolEngine.createNext(t,next.name,next.format,next.qualifiers,next.pools);});currentTab='matches';notice('Planned stage created from the previous standings.');}catch(err){notice(err.message);}};
-$('nextStageForm').onsubmit=async e=>{e.preventDefault();try{const f=new FormData(e.target);await change(t=>PoolEngine.createNext(t,String(f.get('name')).trim(),String(f.get('format')),Number(f.get('count'))));notice('Next stage created with the advancing players.');}catch(err){notice(err.message);}};
 $('stagesList').onclick=async e=>{
  if(e.target.closest('[data-save-wildcards]')){try{let transition;const selections=[...$('stagesList').querySelectorAll('[data-wildcard-pick]')].map(sel=>[sel.dataset.wildcardPick,sel.value]);await change(t=>{const stage=PoolEngine.active(t),slots=t.stagePlans?.[stage.planIndex??t.stages.indexOf(stage)]?.wildcards||[];if(!PoolEngine.ready(stage))throw Error('Complete every pool first.');if(selections.length!==slots.length||selections.some(x=>!x[1])||new Set(selections.map(x=>x[1])).size!==selections.length)throw Error('Choose a different eliminated player for each wildcard.');stage.wildcardSelections=Object.fromEntries(selections);transition=autoAdvancePlannedStage(t);if(transition&&!transition.success)throw Error(transition.message);});
    // change() rendered while we were still on Stages. Render again after changing
@@ -436,9 +630,18 @@ $('stagesList').onclick=async e=>{
    notice(transition?.message||'Wildcard selections saved.');
   }catch(err){notice(err.message);}return;}
 
+ const undo=e.target.closest('[data-undo-replace]');if(undo){try{let result;await change(t=>{result=changeStageReplacement(t,undo.dataset.replaceStage,null,null,undo.dataset.undoReplace);});notice('Reversed replacement: '+result.outgoing+' is advancing again. The unplayed destination matches were refreshed.');}catch(err){notice(err.message);}return;}
  const b=e.target.closest('[data-stage]');if(b){await change(t=>PoolEngine.select(t,b.dataset.stage));return;}
  const save=e.target.closest('[data-save-place]');if(save){const poolId=save.dataset.savePlace;const fields=[...$('stagesList').querySelectorAll(`[data-beer-place="${CSS.escape(poolId)}"]`)];try{let transition=null;await change(t=>{if(t.stages.indexOf(PoolEngine.active(t))<t.stages.length-1)throw Error('The next stage has already started.');PoolEngine.setPlacement(PoolEngine.active(t),fields.map(f=>f.value),poolId);transition=autoAdvancePlannedStage(t);});if(transition){currentTab=transition.success?'matches':'stages';await renderTournament();}notice(transition?.message||'Finishing positions saved.');}catch(err){notice(err.message);}return;}
 };
+$('stagesList').addEventListener('submit',async e=>{
+ const form=e.target.closest('[data-stage-replace]');if(!form)return;
+ e.preventDefault();
+ try{let result;const fields=new FormData(form);
+  await change(t=>{result=changeStageReplacement(t,form.dataset.stageReplace,fields.get('out'),fields.get('in'));});
+  notice(result.incoming+' replaced '+result.outgoing+' and progresses to '+result.destination+'. The unplayed destination matches were updated.');
+ }catch(err){notice(err.message);}
+});
 $('stagesList').addEventListener('submit',async e=>{
  const form=e.target.closest('[data-route-pool]');if(!form)return;
  e.preventDefault();
@@ -446,7 +649,12 @@ $('stagesList').addEventListener('submit',async e=>{
   let transition=null;
   await change(t=>{
    const stage=PoolEngine.active(t);
-   if(t.stages.indexOf(stage)<t.stages.length-1)throw Error('Cannot change destinations after another stage has started.');
+   if(stage.replacementSwaps?.length)throw Error('Undo the saved player replacement(s) before editing individual destinations.');
+   // An already-created stage may be rebuilt if every later stage is still unplayed.
+   const sourceIndex=Number.isInteger(stage.planIndex)?stage.planIndex:t.stages.indexOf(stage);
+   const later=t.stages.filter(s=>(Number.isInteger(s.planIndex)?s.planIndex:t.stages.indexOf(s))>sourceIndex);
+   if(later.some(stageHasResults))throw Error('Cannot change destinations after a later stage has results.');
+   const oldRoutes=stagePlayerRoutes(t,stage).map(r=>({pid:r.pid,route:r.route}));
    const pool=stage.pools?.find(p=>p.id===form.dataset.routePool);
    if(!pool||!PoolEngine.ready(pool))throw Error('Finish this pool before setting destinations.');
    const planned=t.stagePlans?.[stage.planIndex??t.stages.indexOf(stage)]?.pools?.[stage.pools.indexOf(pool)];
@@ -459,7 +667,10 @@ $('stagesList').addEventListener('submit',async e=>{
     if(expected!==actual)throw Error('Expected '+expected+' player(s) for '+(dest==='eliminated'?'Eliminated':t.stagePlans[Number(dest)]?.name)+', but selected '+actual+'.');
    }
    pool.routeOverrides=overrides;
-   transition=autoAdvancePlannedStage(t);
+   if(stage.routesCommitted){
+    syncCommittedPlayerRoutes(t,stage,oldRoutes);
+    transition={success:false,message:'Player destinations saved. Unplayed destination stage players and matches refreshed. Select that stage to view its new matches.'};
+   }else transition=autoAdvancePlannedStage(t);
   });
   if(transition){currentTab=transition.success?'matches':'stages';await renderTournament();}
   notice(transition?.message||'Player destinations saved.');
