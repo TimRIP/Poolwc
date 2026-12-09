@@ -1,5 +1,5 @@
-/* Pool Offline v32: explicit cache install by page, cache-first read by worker. */
-const CACHE = 'pool-offline-preview-v32';
+/* Pool Offline v48: explicit cache install by page, cache-first read by worker. */
+const CACHE = 'pool-offline-preview-v48';
 const SHELL = new URL('./offline.html',self.registration.scope).href;
 self.addEventListener('install', event => {event.waitUntil(self.skipWaiting());});
 self.addEventListener('activate', event => {event.waitUntil(self.clients.claim());});
@@ -29,6 +29,6 @@ self.addEventListener('message',event=>{
   const files=event.data.files||[];
   const missing=[];
   for(const file of files)if(!await cache.match(new URL(file,self.registration.scope).href))missing.push(file);
-  event.ports?.[0]?.postMessage({ready:!missing.length,missing,version:'v32'});
+  event.ports?.[0]?.postMessage({ready:!missing.length,missing,version:'v48'});
  })());
 });

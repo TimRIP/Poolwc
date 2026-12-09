@@ -13,7 +13,7 @@ function renderPoolVisualization(t){
  function placeName(n,final){return final?(n===1?'Winner':n===2?'Second place':n===3?'Third place':`Place ${n}`):`${n}.`}
  function poolHtml(p,planPool,stage,stageIndex,poolIndex){
   const ready=!!p&&PoolEngine.ready(p),people=p?.players||[],total=people.length||Number(planPool?.size)||0;
-  const matches=p?.matches||[],done=matches.filter(m=>m.winner).length;
+  const matches=p?.matches||[],done=matches.filter(m=>m.winner||m.draw).length;
   const multi=Array.isArray(p?.multiPotTables)?p.multiPotTables:null;
   const tables=multi?.length||0,completed=multi?.filter(x=>PoolEngine.multiPotCompleteTable(x)).length||0;
   const stat=p?.format==='beerpot'?(ready?'Placements saved':'Awaiting placements'):multi?`${completed}/${tables} tables completed`:p?.format==='swiss'?`${done}/${matches.length} matches · Round ${Math.min(p.round||1,p.roundLimit||1)}/${p.roundLimit||1}`:`${done}/${matches.length} matches`;
@@ -28,7 +28,7 @@ function renderPoolVisualization(t){
     return `<div class="viz-player ${state}"><span class="viz-player-rank">${i+1}</span><span class="viz-player-name">${name(id)}</span><span class="viz-player-dest">${esc(label)}</span></div>`;
   }).join('');
   const routesPreview=!p&&Array.isArray(routes)?`<div class="viz-route-summary">${routes.filter(x=>x!=='eliminated').length} advance · ${routes.filter(x=>x==='eliminated').length} eliminated</div>`:'';
-  const lastMatches=matches.slice(0,7).map(m=>`<div class="viz-match"><span>${name(m.a)} – ${name(m.b)}</span><span>${m.winner?`${m.scoreA} : ${m.scoreB}`:'Pending'}</span></div>`).join('');
+  const lastMatches=matches.slice(0,7).map(m=>`<div class="viz-match"><span>${esc(planPool?.name||p?.name||"Pool")} · ${esc(stage?.name||plans[stageIndex]?.name||"Stage "+(stageIndex+1))}: ${name(m.a)} – ${name(m.b)}</span><span>${m.draw?'Draw':m.winner?(t.resultMode==='outcome'?name(m.winner)+' wins':`${m.scoreA} : ${m.scoreB}`):'Pending'}</span></div>`).join('');
   const tableSummary=multi?`<div class="viz-match">${multi.length} tables · ${p.roundLimit||1} rounds</div>`:'';
   const btn=p?`<div class="viz-pool-actions"><button type="button" data-viz-action="matches" data-viz-stage="${esc(stage.id)}" data-viz-pool="${esc(p.id)}">Results</button><button type="button" data-viz-action="routing" data-viz-stage="${esc(stage.id)}" data-viz-pool="${esc(p.id)}">Players & routes</button></div>`:'';
   return `<article class="viz-pool ${ready?'viz-pool-ready':''}"><div class="viz-pool-top"><div><div class="viz-small-heading">POOL ${poolIndex+1} · ${esc(fmt[p?.format||planPool?.format]||'Pool')}</div><strong>${esc(p?.name||planPool?.name||'Pool '+(poolIndex+1))}</strong></div><span class="viz-status ${ready?'complete':p?'live':'waiting'}">${ready?'Done':p?'In progress':'Planned'}</span></div><div class="viz-meta">${total} players · ${esc(p?stat:'Not started')}</div>${rows?`<div class="viz-players"><div class="viz-section-label">PLAYERS</div>${rows}</div>`:''}${routesPreview}${lastMatches||tableSummary?`<div class="viz-matches"><div class="viz-section-label">MATCHES / RESULTS</div>${lastMatches}${matches.length>7?`<div class="viz-extra">+ ${matches.length-7} more matches</div>`:''}${tableSummary}</div>`:''}${btn}</article>`;

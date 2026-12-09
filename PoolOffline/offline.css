@@ -120,3 +120,70 @@ dialog{background:#182231;border:1px solid rgba(255,255,255,.19);border-radius:1
 .replacement-record{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #36516a;margin-top:10px}
 .replacement-record button{white-space:nowrap}
 @media(max-width:620px){.stage-replacements form{grid-template-columns:1fr}.replacement-record{flex-direction:column;align-items:flex-start}}
+
+/* Outcome-only tournaments: compact Win/Loss/Draw result controls. */
+.resultMatrix td.drawn{background:#293c58;color:#e3edff}
+.resultMatrix select[data-outcome-match]{width:100%;min-width:120px;max-width:210px;font-size:12px;padding:7px 4px;background:#17283f;color:#f3f8ff;border:1px solid #57728e;border-radius:6px}
+#numericScoringOptions[hidden],#outcomeScoringHint[hidden]{display:none!important}
+
+/* Player-specific qualification tie details (release 37) */
+.routing-tie-details{margin:.75rem 0;padding:.75rem 1rem;border:1px solid #6f5f2a;border-radius:8px;background:rgba(143,111,12,.1)}
+.routing-tie-details ul{margin:.5rem 0 0;padding-left:1.35rem;line-height:1.8}
+.routing-tie-details li strong{color:#f2f6ff}
+
+/* v38: edit multiple Knockout matches and their Best Of games in one pool. */
+.ko-batch-editor{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;margin:12px 0}
+.ko-batch-editor>p{grid-column:1/-1}
+.ko-batch-match{border:1px solid #405a74;border-radius:10px;padding:12px;background:#17283d;min-width:0}
+.ko-batch-heading{display:flex;flex-direction:column;gap:4px;padding-bottom:8px}.ko-batch-heading span{font-size:12px;color:#b1c8df}
+.ko-batch-game{display:grid;grid-template-columns:65px minmax(0,1fr) minmax(0,1fr);align-items:center;gap:6px;margin:7px 0}.ko-batch-game:has(select){grid-template-columns:65px minmax(0,1fr)}
+.ko-batch-game strong{font-size:12px}.ko-batch-game select,.ko-batch-game input{width:100%;min-width:0;padding:7px 5px}
+.ko-batch-add{margin-top:8px}.ko-batch-all{display:flex;justify-content:flex-end;margin-bottom:12px}
+@media(max-width:480px){.ko-batch-game{grid-template-columns:1fr 1fr}.ko-batch-game strong{grid-column:1/-1}.ko-batch-game:has(select){grid-template-columns:1fr}.ko-batch-all button{width:100%}}
+
+/* Multi Pot: editable placement awards for each actual table size. */
+.multipot-point-settings{margin-top:12px;padding:12px;border:1px solid #37526a;border-radius:10px;background:#102238;}
+.multipot-point-settings>.muted{margin:5px 0 12px;}
+.multipot-awards-row{padding:9px 0;border-top:1px solid #2e4255;}
+.multipot-awards-row>strong{display:block;margin-bottom:8px;}
+.multipot-awards-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px;}
+.multipot-awards-fields label{font-size:12px;display:flex;flex-direction:column;gap:4px;}
+.multipot-awards-fields input{width:100%;min-width:0;box-sizing:border-box;}
+
+/* v45: keep player-destination selectors inside their cards on mobile.
+   These are routing controls, not the checkbox-based qualifier rows. */
+[data-route-pool] .qualifier-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+[data-route-pool] .qualifier-choice > span,
+[data-route-pool] .qualifier-choice > select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+/* The builder's finishing-place destinations need to fit too. */
+.place-route-grid { min-width: 0; max-width: 100%; }
+.place-route-grid > * { min-width: 0; max-width: 100%; }
+.place-route-grid select { display: block; min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box; }
+@media (max-width: 520px) {
+  .place-route-grid { grid-template-columns: minmax(0, 1fr); }
+  .pool-config, .pool-places, .planned-grid, [data-route-pool] { min-width: 0; max-width: 100%; }
+}
+
+/* v46: shared, stage-wide advancement instead of repeated pool-specific routes. */
+.stage-advancement{border-top:1px solid #405470;margin:14px 0 0;padding:14px 0 0;min-width:0}
+.stage-advancement h4{margin:0 0 5px}
+.stage-advancement .place-route-grid{border-color:#405470;background:#182a40;grid-template-columns:minmax(85px,1fr) minmax(0,2fr)}
+.stage-advancement .place-route-label small{display:block;color:#a6b8ca;font-size:11px}
+@media(max-width:600px){.stage-advancement .place-route-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px}.stage-advancement select{font-size:12px;padding:8px 4px}}
+
+/* v47: one common match format editor per stage. */
+.stage-format-config{margin:12px 0;border:1px solid #34516a;background:#132438;border-radius:10px;padding:12px;min-width:0}
+.stage-format-config .knockout-bestof-setting{border:1px solid #4d9d83;border-radius:7px;background:#183c37;padding:9px;color:#b9ffdf;font-size:13px;font-weight:750}
+.stage-format-config .knockout-bestof-setting select{margin-top:5px;background:#101d2d;color:white}
