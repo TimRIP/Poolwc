@@ -1001,7 +1001,7 @@ const matchesApp = new Vue({
 
       try {
         const res = await axios.get(
-          'http://localhost:5000/api/match/' + encodeURIComponent(stageMatchId) + '/advancement/stage/incoming',
+          PoolApiConfig.baseUrl + '/api/match/' + encodeURIComponent(stageMatchId) + '/advancement/stage/incoming',
           { headers: this.authHeaders() }
         );
         this.applyStageAdvancementState(res.data);
@@ -1158,7 +1158,7 @@ const matchesApp = new Vue({
 
       try {
         const res = await axios.post(
-          'http://localhost:5000/api/match/' + encodeURIComponent(targetStageId) +
+          PoolApiConfig.baseUrl + '/api/match/' + encodeURIComponent(targetStageId) +
             '/advancement/stage/incoming/manual',
           { assignments: assignments, wildcardAssignments: wildcardAssignments },
           {
@@ -1307,7 +1307,7 @@ const matchesApp = new Vue({
       this.manualAdvanceError = '';
       this.manualAdvanceMessage = '';
       try {
-        const endpoint = 'http://localhost:5000/api/match/' + encodeURIComponent(this.selectedMatchId) + '/advancement/replace';
+        const endpoint = PoolApiConfig.baseUrl + '/api/match/' + encodeURIComponent(this.selectedMatchId) + '/advancement/replace';
         const headers = this.authHeaders();
         // Restore old qualification routes before applying any new replacements.
         for (const item of changes.filter(x => x.qualifiedPlayerId == null)) {
@@ -1446,7 +1446,7 @@ const matchesApp = new Vue({
       this.manualAdvanceMessage = '';
       try {
         const response = await axios.post(
-          'http://localhost:5000/api/match/' + encodeURIComponent(this.selectedMatchId) + '/advancement/wildcards',
+          PoolApiConfig.baseUrl + '/api/match/' + encodeURIComponent(this.selectedMatchId) + '/advancement/wildcards',
           { assignments, preferredDestinations: assignments.map(item => {
             const slot = (this.manualAdvanceState.wildcardSlots || []).find(x => Number(x.seatId) === item.destinationSeatId);
             return { seatId: item.destinationSeatId,
@@ -1578,7 +1578,7 @@ const matchesApp = new Vue({
 
       try {
         const res = await axios.get(
-          'http://localhost:5000/api/match/' + encodeURIComponent(stageMatchId) + '/advancement',
+          PoolApiConfig.baseUrl + '/api/match/' + encodeURIComponent(stageMatchId) + '/advancement',
           { headers: this.authHeaders() }
         );
         this.applyManualAdvancementState(res.data);
@@ -1659,7 +1659,7 @@ const matchesApp = new Vue({
 
       try {
         const res = await axios.post(
-          'http://localhost:5000/api/match/' + encodeURIComponent(sourcePoolId) + '/advancement/manual',
+          PoolApiConfig.baseUrl + '/api/match/' + encodeURIComponent(sourcePoolId) + '/advancement/manual',
           { assignments: assignments },
           {
             headers: Object.assign(
@@ -1823,7 +1823,7 @@ const matchesApp = new Vue({
 
         const responses = await Promise.all(childIds.map(matchId =>
           axios.get(
-            'http://localhost:5000/api/match/' + encodeURIComponent(matchId),
+            PoolApiConfig.baseUrl + '/api/match/' + encodeURIComponent(matchId),
             { headers: this.authHeaders() }
           )
         ));
@@ -2050,13 +2050,13 @@ const matchesApp = new Vue({
           let res;
           if (change.action === 'clear') {
             res = await axios.delete(
-              'http://localhost:5000/api/match/' + encodeURIComponent(change.matchId) + '/result',
+              PoolApiConfig.baseUrl + '/api/match/' + encodeURIComponent(change.matchId) + '/result',
               { headers: this.authHeaders() }
             );
             cleared++;
           } else {
             res = await axios.post(
-              'http://localhost:5000/api/match/result',
+              PoolApiConfig.baseUrl + '/api/match/result',
               change.payload,
               {
                 headers: Object.assign(
@@ -2125,7 +2125,7 @@ const matchesApp = new Vue({
 
       try {
         const res = await axios.get(
-          'http://localhost:5000/api/matches/tournaments',
+          PoolApiConfig.baseUrl + '/api/matches/tournaments',
           { headers: this.authHeaders() }
         );
 
@@ -2221,7 +2221,7 @@ const matchesApp = new Vue({
 
       try {
         const res = await axios.get(
-          'http://localhost:5000/api/match/' + encodeURIComponent(matchId),
+          PoolApiConfig.baseUrl + '/api/match/' + encodeURIComponent(matchId),
           { headers: this.authHeaders() }
         );
         this.matchDetails = this.normalizeMatchDetails(res.data);
@@ -2319,7 +2319,7 @@ const matchesApp = new Vue({
 
       try {
         const res = await axios.get(
-          'http://localhost:5000/api/tournament/' + encodeURIComponent(tid) + '/match-editors/access',
+          PoolApiConfig.baseUrl + '/api/tournament/' + encodeURIComponent(tid) + '/match-editors/access',
           { headers: this.authHeaders() }
         );
         const access = res.data && res.data.access ? res.data.access : {};
@@ -2354,7 +2354,7 @@ const matchesApp = new Vue({
       this.editorError = '';
       try {
         const res = await axios.get(
-          'http://localhost:5000/api/tournament/' + encodeURIComponent(tid) + '/match-editors',
+          PoolApiConfig.baseUrl + '/api/tournament/' + encodeURIComponent(tid) + '/match-editors',
           { headers: this.authHeaders() }
         );
         this.editors = res.data && Array.isArray(res.data.editors) ? res.data.editors : [];
@@ -2378,7 +2378,7 @@ const matchesApp = new Vue({
       this.editorMessage = '';
       try {
         const res = await axios.post(
-          'http://localhost:5000/api/tournament/' + encodeURIComponent(this.currentTournamentId) + '/match-editors',
+          PoolApiConfig.baseUrl + '/api/tournament/' + encodeURIComponent(this.currentTournamentId) + '/match-editors',
           { userName: username },
           {
             headers: Object.assign(
@@ -2409,7 +2409,7 @@ const matchesApp = new Vue({
       this.editorMessage = '';
       try {
         await axios.delete(
-          'http://localhost:5000/api/tournament/' + encodeURIComponent(this.currentTournamentId) + '/match-editors/' + encodeURIComponent(editor.userId),
+          PoolApiConfig.baseUrl + '/api/tournament/' + encodeURIComponent(this.currentTournamentId) + '/match-editors/' + encodeURIComponent(editor.userId),
           { headers: this.authHeaders() }
         );
         await this.loadMatchEditors(this.currentTournamentId);
@@ -2438,7 +2438,7 @@ const matchesApp = new Vue({
       this.playerFinderError = '';
       try {
         const res = await axios.get(
-          'http://localhost:5000/api/tournament/' + encodeURIComponent(tid) + '/player-match-search/players',
+          PoolApiConfig.baseUrl + '/api/tournament/' + encodeURIComponent(tid) + '/player-match-search/players',
           { headers: this.authHeaders() }
         );
         this.playerFinderPlayers = res.data && Array.isArray(res.data.players) ? res.data.players : [];
@@ -2495,7 +2495,7 @@ const matchesApp = new Vue({
       this.playerFinderError = '';
       try {
         const res = await axios.get(
-          'http://localhost:5000/api/tournament/' + encodeURIComponent(tid) +
+          PoolApiConfig.baseUrl + '/api/tournament/' + encodeURIComponent(tid) +
             '/player-match-search/players/' + encodeURIComponent(playerId) + '/matches',
           { headers: this.authHeaders() }
         );
@@ -2553,7 +2553,7 @@ const matchesApp = new Vue({
       this.playerNameError = '';
       try {
         const res = await axios.get(
-          'http://localhost:5000/api/tournament/' + encodeURIComponent(tid) + '/players',
+          PoolApiConfig.baseUrl + '/api/tournament/' + encodeURIComponent(tid) + '/players',
           { headers: this.authHeaders() }
         );
 
@@ -2605,7 +2605,7 @@ const matchesApp = new Vue({
 
       try {
         const res = await axios.put(
-          'http://localhost:5000/api/tournament/' + encodeURIComponent(this.currentTournamentId) +
+          PoolApiConfig.baseUrl + '/api/tournament/' + encodeURIComponent(this.currentTournamentId) +
             '/players/' + encodeURIComponent(playerId) + '/name',
           { name: name },
           {
@@ -2659,7 +2659,7 @@ const matchesApp = new Vue({
       this.drawMessage = '';
       try {
         const res = await axios.get(
-          'http://localhost:5000/api/tournament/' + encodeURIComponent(tid) + '/player-draw',
+          PoolApiConfig.baseUrl + '/api/tournament/' + encodeURIComponent(tid) + '/player-draw',
           { headers: this.authHeaders() }
         );
 
@@ -2716,7 +2716,7 @@ const matchesApp = new Vue({
       this.drawMessage = '';
       try {
         const res = await axios.post(
-          'http://localhost:5000/api/tournament/' + encodeURIComponent(this.currentTournamentId) + '/player-draw',
+          PoolApiConfig.baseUrl + '/api/tournament/' + encodeURIComponent(this.currentTournamentId) + '/player-draw',
           { assignments: assignments },
           {
             headers: Object.assign(
@@ -2749,7 +2749,7 @@ const matchesApp = new Vue({
 
       try {
         const res = await axios.get(
-          'http://localhost:5000/api/tournament/' + encodeURIComponent(tid) + '/pool-schedules',
+          PoolApiConfig.baseUrl + '/api/tournament/' + encodeURIComponent(tid) + '/pool-schedules',
           { headers: this.authHeaders() }
         );
         const schedules = res.data && Array.isArray(res.data.schedules) ? res.data.schedules : [];
@@ -2774,7 +2774,7 @@ const matchesApp = new Vue({
 
       try {
         const res = await axios.get(
-          'http://localhost:5000/api/tournament/' + encodeURIComponent(tid) + '/venues',
+          PoolApiConfig.baseUrl + '/api/tournament/' + encodeURIComponent(tid) + '/venues',
           { headers: this.authHeaders() }
         );
         this.venues = res.data && Array.isArray(res.data.venues) ? res.data.venues : [];
@@ -2809,7 +2809,7 @@ const matchesApp = new Vue({
 
       try {
         const res = await axios.post(
-          'http://localhost:5000/api/tournament/' + encodeURIComponent(this.currentTournamentId) + '/venues',
+          PoolApiConfig.baseUrl + '/api/tournament/' + encodeURIComponent(this.currentTournamentId) + '/venues',
           {
             name: name,
             description: (this.newVenueDescription || '').trim() || null
@@ -2850,7 +2850,7 @@ const matchesApp = new Vue({
 
       try {
         await axios.delete(
-          'http://localhost:5000/api/tournament/' + encodeURIComponent(this.currentTournamentId) + '/venues/' + encodeURIComponent(venue.facilityId),
+          PoolApiConfig.baseUrl + '/api/tournament/' + encodeURIComponent(this.currentTournamentId) + '/venues/' + encodeURIComponent(venue.facilityId),
           { headers: this.authHeaders() }
         );
         await this.loadVenues(this.currentTournamentId);
@@ -2902,7 +2902,7 @@ const matchesApp = new Vue({
       try {
         const poolMatchId = this.matchDetails.matchId;
         const res = await axios.put(
-          'http://localhost:5000/api/tournament/' + encodeURIComponent(this.currentTournamentId) + '/pool/' + encodeURIComponent(poolMatchId) + '/schedule',
+          PoolApiConfig.baseUrl + '/api/tournament/' + encodeURIComponent(this.currentTournamentId) + '/pool/' + encodeURIComponent(poolMatchId) + '/schedule',
           {
             facilityId: facilityId,
             fromTime: fromTime
@@ -2970,7 +2970,7 @@ const matchesApp = new Vue({
       try {
         const currentMatchId = this.matchDetails.matchId;
         const res = await axios.delete(
-          'http://localhost:5000/api/match/' + encodeURIComponent(currentMatchId) + '/result',
+          PoolApiConfig.baseUrl + '/api/match/' + encodeURIComponent(currentMatchId) + '/result',
           { headers: this.authHeaders() }
         );
 
@@ -3097,7 +3097,7 @@ const matchesApp = new Vue({
       try {
         const currentMatchId = this.matchDetails.matchId;
         const res = await axios.post(
-          'http://localhost:5000/api/match/result',
+          PoolApiConfig.baseUrl + '/api/match/result',
           payload,
           {
             headers: Object.assign(
@@ -3172,7 +3172,7 @@ const matchesApp = new Vue({
 
       try {
         const res = await axios.post(
-          'http://localhost:5000/api/matches',
+          PoolApiConfig.baseUrl + '/api/matches',
           tid,
           {
             headers: Object.assign(

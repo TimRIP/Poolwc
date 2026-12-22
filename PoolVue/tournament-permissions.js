@@ -6,7 +6,7 @@
   const message = $('perm-message'), editors = $('perm-editors');
   function token() { return localStorage.getItem('token'); }
   async function get(url, options) {
-    const response = await fetch('http://localhost:5000' + url, {
+    const response = await fetch(PoolApiConfig.baseUrl + url, {
       ...options, headers: { Authorization: token() || '', 'Content-Type': 'application/json', ...(options && options.headers || {}) }
     });
     const data = await response.json().catch(() => ({}));

@@ -308,7 +308,7 @@ new Vue({
       const tournamentId = String(this.selectedTournamentId);
       this.childPlayersLoading = true;
       try {
-        const response = await axios.get('http://localhost:5000/api/tournament/' + encodeURIComponent(tournamentId) + '/child-players', { headers: this.authHeaders() });
+        const response = await axios.get(PoolApiConfig.baseUrl + '/api/tournament/' + encodeURIComponent(tournamentId) + '/child-players', { headers: this.authHeaders() });
         if (String(this.selectedTournamentId) !== tournamentId) return;
         this.childPlayerParents = Array.isArray(response.data && response.data.parents) ? response.data.parents : [];
         if (!this.childPlayerParents.some(p => String(p.playerId) === String(this.childPlayerParentId))) {
@@ -337,7 +337,7 @@ new Vue({
       this.childPlayersError = '';
       this.childPlayersMessage = '';
       try {
-        const response = await axios.post('http://localhost:5000/api/tournament/' + encodeURIComponent(this.selectedTournamentId) + '/child-players',
+        const response = await axios.post(PoolApiConfig.baseUrl + '/api/tournament/' + encodeURIComponent(this.selectedTournamentId) + '/child-players',
           { parentPlayerId, name },
           { headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, this.authHeaders()) });
         this.newChildPlayerName = '';
@@ -356,7 +356,7 @@ new Vue({
       if (!this.selectedTournamentId) return;
       this.playerNamesLoading = true;
       try {
-        const r = await axios.get('http://localhost:5000/api/tournament/' + encodeURIComponent(this.selectedTournamentId) + '/players', { headers: this.authHeaders() });
+        const r = await axios.get(PoolApiConfig.baseUrl + '/api/tournament/' + encodeURIComponent(this.selectedTournamentId) + '/players', { headers: this.authHeaders() });
         const list = Array.isArray(r.data && r.data.players) ? r.data.players : [];
         this.renameablePlayers = list.map(x => ({
           playerId: Number(x.playerId),
@@ -383,7 +383,7 @@ new Vue({
       this.playerNameMessage = '';
       try {
         const r = await axios.put(
-          'http://localhost:5000/api/tournament/' + encodeURIComponent(this.selectedTournamentId) + '/players/' + encodeURIComponent(player.playerId) + '/name',
+          PoolApiConfig.baseUrl + '/api/tournament/' + encodeURIComponent(this.selectedTournamentId) + '/players/' + encodeURIComponent(player.playerId) + '/name',
           { name },
           { headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, this.authHeaders()) }
         );
@@ -410,7 +410,7 @@ new Vue({
       this.playerNameMessage = '';
       try {
         await axios.put(
-          'http://localhost:5000/api/tournament/' + encodeURIComponent(this.selectedTournamentId) +
+          PoolApiConfig.baseUrl + '/api/tournament/' + encodeURIComponent(this.selectedTournamentId) +
           '/players/' + encodeURIComponent(player.playerId) + '/handicap',
           { handicapPlayTo: handicap },
           { headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, this.authHeaders()) }
@@ -459,7 +459,7 @@ new Vue({
       this.playerNameError = '';
       this.playerNameMessage = '';
       try {
-        await axios.post('http://localhost:5000/api/tournament/' + encodeURIComponent(tournamentId) + '/players/randomize-names',
+        await axios.post(PoolApiConfig.baseUrl + '/api/tournament/' + encodeURIComponent(tournamentId) + '/players/randomize-names',
           { assignments },
           { headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, this.authHeaders()) });
         if (String(this.selectedTournamentId || '') !== tournamentId) return;
@@ -482,7 +482,7 @@ new Vue({
       if (!this.selectedTournamentId) return;
       this.finderLoading = true;
       try {
-        const res = await axios.get('http://localhost:5000/api/tournament/' + encodeURIComponent(this.selectedTournamentId) + '/player-match-search/players', { headers: this.authHeaders() });
+        const res = await axios.get(PoolApiConfig.baseUrl + '/api/tournament/' + encodeURIComponent(this.selectedTournamentId) + '/player-match-search/players', { headers: this.authHeaders() });
         this.finderPlayers = Array.isArray(res.data && res.data.players) ? res.data.players : [];
       } catch (e) {
         this.finderError = (e.response && e.response.data && e.response.data.message) || 'Could not load players for match search.';
@@ -510,7 +510,7 @@ new Vue({
       this.finderMatchesLoading = true;
       try {
         const res = await axios.get(
-          'http://localhost:5000/api/tournament/' + encodeURIComponent(this.selectedTournamentId) + '/player-match-search/players/' + encodeURIComponent(player.playerId) + '/matches',
+          PoolApiConfig.baseUrl + '/api/tournament/' + encodeURIComponent(this.selectedTournamentId) + '/player-match-search/players/' + encodeURIComponent(player.playerId) + '/matches',
           { headers: this.authHeaders() }
         );
         this.finderMatches = Array.isArray(res.data && res.data.matches) ? res.data.matches : [];
@@ -626,7 +626,7 @@ new Vue({
       const nextStates = {};
       await Promise.all(poolIds.map(async poolId => {
         try {
-          const res = await axios.get('http://localhost:5000/api/match/' + encodeURIComponent(poolId) + '/advancement', { headers: this.authHeaders() });
+          const res = await axios.get(PoolApiConfig.baseUrl + '/api/match/' + encodeURIComponent(poolId) + '/advancement', { headers: this.authHeaders() });
           nextStates[String(poolId)] = this.buildPoolAdvanceVisualState(res.data);
         } catch (e) {
           nextStates[String(poolId)] = { done: false, playerStatuses: {} };
@@ -813,8 +813,8 @@ new Vue({
         // Match details may be served by an older API instance which does not yet
         // expose handicapPlayTo. Cross-check by PlayerId, never by display name.
         const responses = await Promise.all([
-          Promise.all(pool.matches.map(m => axios.get('http://localhost:5000/api/match/' + encodeURIComponent(m.matchId), { headers: this.authHeaders() }))),
-          axios.get('http://localhost:5000/api/tournament/' + encodeURIComponent(this.selectedTournamentId) + '/players', { headers: this.authHeaders() }).catch(() => null)
+          Promise.all(pool.matches.map(m => axios.get(PoolApiConfig.baseUrl + '/api/match/' + encodeURIComponent(m.matchId), { headers: this.authHeaders() }))),
+          axios.get(PoolApiConfig.baseUrl + '/api/tournament/' + encodeURIComponent(this.selectedTournamentId) + '/players', { headers: this.authHeaders() }).catch(() => null)
         ]);
         const response = responses[0];
         const rosterPlayers = responses[1] && responses[1].data && Array.isArray(responses[1].data.players) ? responses[1].data.players : [];
@@ -950,8 +950,8 @@ new Vue({
       this.editorSaving=true;
       try {
         for(const c of changes){
-          if(c.clear)await axios.delete('http://localhost:5000/api/match/'+encodeURIComponent(c.id)+'/result',{headers:this.authHeaders()});
-          else await axios.post('http://localhost:5000/api/match/result',c.payload,{headers:Object.assign({'Content-Type':'application/json; charset=utf-8'},this.authHeaders())});
+          if(c.clear)await axios.delete(PoolApiConfig.baseUrl + '/api/match/'+encodeURIComponent(c.id)+'/result',{headers:this.authHeaders()});
+          else await axios.post(PoolApiConfig.baseUrl + '/api/match/result',c.payload,{headers:Object.assign({'Content-Type':'application/json; charset=utf-8'},this.authHeaders())});
         }
         const pool=this.editorPool;
         await this.loadMatches();
@@ -1003,7 +1003,7 @@ new Vue({
       return fresh;
     },
     async loadSwissTieState(poolId) {
-      const response = await axios.get('http://localhost:5000/api/match/' + encodeURIComponent(poolId) + '/swiss-tiebreak', {headers:this.authHeaders()});
+      const response = await axios.get(PoolApiConfig.baseUrl + '/api/match/' + encodeURIComponent(poolId) + '/swiss-tiebreak', {headers:this.authHeaders()});
       if (!this.editorPool || Number(this.editorPool.matchId) !== Number(poolId)) return;
       const tie = response.data || {};
       this.swissTieReady = tie.ready === true;
@@ -1021,7 +1021,7 @@ new Vue({
       const second=all.find(x=>x!==first);
       this.swissTieSaving=true;this.editorError='';
       try {
-        await axios.post('http://localhost:5000/api/match/'+encodeURIComponent(this.editorPool.matchId)+'/swiss-tiebreak',
+        await axios.post(PoolApiConfig.baseUrl + '/api/match/'+encodeURIComponent(this.editorPool.matchId)+'/swiss-tiebreak',
           {firstPlayerId:first,secondPlayerId:second},
           {headers:Object.assign({'Content-Type':'application/json'},this.authHeaders())});
         const poolId = Number(this.editorPool.matchId);
@@ -1044,7 +1044,7 @@ new Vue({
       // tournament-wide qualification/wildcard mutations.
       try {
         const permissionResponse = await axios.get(
-          'http://localhost:5000/api/tournament/' + encodeURIComponent(this.selectedTournamentId) + '/match-editors/access',
+          PoolApiConfig.baseUrl + '/api/tournament/' + encodeURIComponent(this.selectedTournamentId) + '/match-editors/access',
           { headers: this.authHeaders() }
         );
         const permission = (permissionResponse.data || {}).access || {};
@@ -1154,7 +1154,7 @@ new Vue({
         this.scheduleLines();
         return;
       }
-      const requests = ids.slice(1).map(id => axios.get('http://localhost:5000/api/match/' + encodeURIComponent(id) + '/advancement/stage/incoming', { headers: this.authHeaders() }).then(r => r.data).catch(() => null));
+      const requests = ids.slice(1).map(id => axios.get(PoolApiConfig.baseUrl + '/api/match/' + encodeURIComponent(id) + '/advancement/stage/incoming', { headers: this.authHeaders() }).then(r => r.data).catch(() => null));
       const results = await Promise.all(requests);
       const edges = new Map();
       const destinationMap = {};
@@ -1217,7 +1217,7 @@ new Vue({
       this.loading = true;
       this.error = '';
       try {
-        const res = await axios.get('http://localhost:5000/api/matches/tournaments', { headers: this.authHeaders() });
+        const res = await axios.get(PoolApiConfig.baseUrl + '/api/matches/tournaments', { headers: this.authHeaders() });
         this.tournaments = Array.isArray(res.data && res.data.tournaments) ? res.data.tournaments : [];
         const requested = new URLSearchParams(location.search).get('tournamentId');
         const saved = requested || localStorage.getItem('lastTournamentId');
@@ -1241,7 +1241,7 @@ new Vue({
       this.podiumLoading = true;
       try {
         const response = await Promise.all(finalPool.matches.map(match =>
-          axios.get('http://localhost:5000/api/match/' + encodeURIComponent(match.matchId),
+          axios.get(PoolApiConfig.baseUrl + '/api/match/' + encodeURIComponent(match.matchId),
             { headers: this.authHeaders() })));
         const victories = new Map();
         let complete = true;
@@ -1288,7 +1288,7 @@ new Vue({
         while (next < ids.length) {
           const id = ids[next++];
           try {
-            const response = await axios.get('http://localhost:5000/api/match/' + encodeURIComponent(id), {headers:this.authHeaders()});
+            const response = await axios.get(PoolApiConfig.baseUrl + '/api/match/' + encodeURIComponent(id), {headers:this.authHeaders()});
             const value = response.data || {};
             const venue = value.venue || {};
             const schedule = value.schedule || {};
@@ -1331,7 +1331,7 @@ new Vue({
       this.loading = true;
       this.error = '';
       try {
-        const res = await axios.post('http://localhost:5000/api/matches', Number(this.selectedTournamentId), {
+        const res = await axios.post(PoolApiConfig.baseUrl + '/api/matches', Number(this.selectedTournamentId), {
           headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, this.authHeaders())
         });
         let data = res.data && res.data.matches !== undefined ? res.data.matches : res.data;

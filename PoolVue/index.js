@@ -15,7 +15,7 @@ new Vue({
       this.loading = true;
       this.error = '';
 
-      axios.get('http://localhost:5000/api/player/leaderboard', {
+      axios.get(PoolApiConfig.baseUrl + '/api/player/leaderboard', {
         headers: { 'Content-type': 'application/json; charset=utf-8' }
       })
       .then(function (response) {
@@ -80,7 +80,7 @@ new Vue({
       }
       this.creatingUser = true;
       try {
-        var response = await axios.post('http://localhost:5000/api/token/register', {
+        var response = await axios.post(PoolApiConfig.baseUrl + '/api/token/register', {
           username: this.newUsername,
           password: this.newPassword
         }, { headers: { 'Content-type': 'application/json; charset=utf-8' } });
@@ -100,7 +100,7 @@ new Vue({
     apipost: function () {
       this.message = '';
 
-      axios.post('http://localhost:5000/api/token', {
+      axios.post(PoolApiConfig.baseUrl + '/api/token', {
         username: this.username,
         password: this.password
       }, {
@@ -282,7 +282,7 @@ var dash = new Vue({
     loadTournamentTemplates: function () {
       this.templatesLoading = true;
       this.templateMessage = '';
-      return axios.get('http://localhost:5000/api/matches/templates', {
+      return axios.get(PoolApiConfig.baseUrl + '/api/matches/templates', {
         headers: { Authorization: this.authToken || localStorage.getItem('token') || '' }
       }).then(function (response) {
         var rows = response.data && Array.isArray(response.data.templates) ? response.data.templates : [];
@@ -321,7 +321,7 @@ var dash = new Vue({
       if (!selected || this.publishingTemplate) return;
       this.sharingMessage = '';
       this.publishingTemplate = true;
-      return axios.put('http://localhost:5000/api/matches/templates/' + encodeURIComponent(selected.tournamentId) + '/visibility',
+      return axios.put(PoolApiConfig.baseUrl + '/api/matches/templates/' + encodeURIComponent(selected.tournamentId) + '/visibility',
         { isPublic: !!isPublic },
         { headers: { Authorization: this.authToken || localStorage.getItem('token') || '' } }
       ).then(function () {
@@ -2055,7 +2055,7 @@ var dash = new Vue({
 
       // TournamentController expects [FromBody] string, so the JSON document
       // must be sent as a JSON string (same contract as the original project).
-      axios.post('http://localhost:5000/api/tournament', JSON.stringify(json), {
+      axios.post(PoolApiConfig.baseUrl + '/api/tournament', JSON.stringify(json), {
         headers: { 'Content-type': 'application/json; charset=utf-8' }
       })
       .then(function (response) {
